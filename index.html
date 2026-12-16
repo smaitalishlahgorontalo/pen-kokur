@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelar Karya Kokurikuler | SMAIT Al Ishlah Gorontalo</title>
+    <link rel="icon" type="image/png" href="https://iili.io/CNCdjgS.png">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbar & transitions */
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Print styles for Wali Kelas Rekap */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff !important; }
+            .print-break { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- =================================================================== -->
+    <!-- KONFIGURASI UTAMA (Tempel URL Web App GAS di sini sebelum push GitHub) -->
+    <!-- =================================================================== -->
+    <script>
+        /**
+         * Jika sudah deploy Google Apps Script, Anda dapat menempelkan URL-nya
+         * di sini agar semua perangkat (Penilai & Wali Kelas) otomatis terhubung
+         * saat membuka GitHub Pages, ATAU atur melalui Panel Admin.
+         */
+        const DEFAULT_GAS_WEB_APP_URL = "";
+        const SCHOOL_LOGO_URL = "https://iili.io/CNCdjgS.png";
+        const SCHOOL_LOGO_FALLBACK = "https://placehold.co/96x96/065f46/ffffff?text=AI";
+    </script>
+
+    <!-- =================================================================== -->
+    <!-- HEADER / NAVBAR UTAMA                                               -->
+    <!-- =================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Logo & Identitas Sekolah -->
+                <button onclick="navigateTo('portal')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition overflow-hidden shrink-0">
+                        <img src="https://iili.io/CNCdjgS.png"
+                             alt="Logo SMAIT Al Ishlah Gorontalo"
+                             onerror="this.onerror=null;this.src='https://placehold.co/96x96/065f46/ffffff?text=AI';"
+                             class="w-full h-full object-contain rounded-lg">
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">Gelar Karya Kokurikuler</h1>
+                        <p class="text-[11px] sm:text-xs text-slate-500 truncate">SMAIT Al Ishlah Gorontalo • 2026/2027</p>
+                    </div>
+                </button>
+
+                <!-- Navigasi Cepat (Sembunyi otomatis jika dikunci via ?lock=1) -->
+                <nav id="topNavBar" class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="navigateTo('portal')" data-nav="portal" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Beranda</button>
+                    <button onclick="navigateTo('penilai')" data-nav="penilai" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Frontend Penilai</button>
+                    <button onclick="navigateTo('walikelas')" data-nav="walikelas" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Frontend Wali Kelas</button>
+                    <button onclick="navigateTo('admin')" data-nav="admin" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Admin</button>
+                </nav>
+
+                <!-- Status Sinkronisasi Database -->
+                <div class="flex items-center gap-2">
+                    <button onclick="syncFromCloud(true)" id="syncBadgeBtn" title="Klik untuk sinkronisasi ulang" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border transition">
+                        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="syncLabel" class="hidden sm:inline">Mode Lokal</span>
+                    </button>
+                    <!-- Mobile menu button -->
+                    <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Buka Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1.5">
+            <button onclick="navigateTo('portal'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-800">Beranda Portal</button>
+            <button onclick="navigateTo('penilai'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-800">Frontend Penilai Gelar Karya</button>
+            <button onclick="navigateTo('walikelas'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-800">Frontend Wali Kelas & Deskripsi Rapor</button>
+            <button onclick="navigateTo('admin'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-800">Panel Admin & Database GAS</button>
+        </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN UTAMA (DINAMIS SESUAI FRONTEND / PORTAL YANG AKTIF)          -->
+    <!-- =================================================================== -->
+    <main id="appContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Dirender oleh JavaScript -->
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- FOOTER                                                              -->
+    <!-- =================================================================== -->
+    <footer class="border-t border-slate-200 bg-white mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong>Inovator Muda Al Ishlah</strong> — Dashboard Berbasis AI untuk Pembelajaran & Pembinaan (Semester Ganjil 2026/2027)</p>
+            <p>SMA Islam Terpadu Al Ishlah Gorontalo</p>
+        </div>
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- TOAST NOTIFICATION & CUSTOM MODAL (PENGGANTI ALERT/CONFIRM)         -->
+    <!-- =================================================================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none no-print"></div>
+
+    <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 no-print">
+        <div id="modalBox" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modalTitle" class="text-base font-bold text-slate-900">Judul Modal</h3>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="modalBody" class="p-5 overflow-y-auto text-sm text-slate-700"></div>
+            <div id="modalFooter" class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2"></div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay untuk Sinkronisasi Cloud -->
+    <div id="loadingOverlay" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl px-6 py-5 flex items-center gap-4">
+            <div class="w-6 h-6 border-3 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
+            <div>
+                <p id="loadingText" class="text-sm font-semibold text-slate-800">Menyinkronkan data...</p>
+                <p class="text-xs text-slate-500">Mohon tunggu sebentar</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LOGIKA APLIKASI JAVASCRIPT (STATE, RUBRIK, DESKRIPSI, GAS SYNC)     -->
+    <!-- =================================================================== -->
+    <script>
+        /* ===================================================================
+           1. KONSTANTA REFERENSI (WALI KELAS, SKALA NILAI 4-1, & RUBRIK)
+           =================================================================== */
+
+        const WALI_KELAS_MAP = {
+            'X': {
+                nama: 'Wahyuningsih Piu',
+                temaProduk: 'Dashboard Refleksi Pembelajaran Harian',
+                dimensiUtama: 'Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Komunikasi'
+            },
+            'XI': {
+                nama: 'Silvani Rahman',
+                temaProduk: 'Dashboard Mutaba’ah Yaumiyah Santri (Akses Orang Tua)',
+                dimensiUtama: 'Penalaran Kritis, Kreativitas, Kolaborasi, Keimanan & Ketakwaan, Kewargaan'
+            },
+            'XII': {
+                nama: 'Mardia Kai',
+                temaProduk: 'Tim Mutu, Keamanan Digital, dan Mentor Adik Kelas',
+                dimensiUtama: 'Penalaran Kritis, Kolaborasi, Komunikasi, Kewargaan, Kemandirian'
+            }
+        };
+
+        // Skala disusun dari Sangat Sesuai (4) sampai Tidak Sesuai (1)
+        const RATING_SCALE = [
+            { value: 4, label: 'Sangat Sesuai', colorBg: 'bg-emerald-600' },
+            { value: 3, label: 'Sesuai', colorBg: 'bg-blue-600' },
+            { value: 2, label: 'Kurang Sesuai', colorBg: 'bg-amber-500' },
+            { value: 1, label: 'Tidak Sesuai', colorBg: 'bg-rose-600' }
+        ];
+
+        // 5 Kriteria Rubrik mengacu pada Rancangan Kokurikuler Inovator Muda Al Ishlah
+        const RUBRIK_KRITERIA = [
+            {
+                key: 'd1',
+                dimensi: 'Penalaran Kritis & Uji Pemahaman AI',
+                judul: '1. Penalaran Kritis & Pemahaman Karya (Verifikasi AI)',
+                deskripsi: 'Karya berbasis riset pengguna, hasil AI diuji dan dikoreksi secara logis, serta siswa mampu menjelaskan cara kerja dashboard/kode dengan baik.'
+            },
+            {
+                key: 'd2',
+                dimensi: 'Kreativitas & Kebermanfaatan Dashboard',
+                judul: '2. Kreativitas, Fungsionalitas & Kegunaan Dashboard',
+                deskripsi: 'Tampilan ramah pengguna, fitur wajib (Must) berjalan dengan baik, serta menjawab kebutuhan refleksi belajar (X) atau mutaba’ah santri (XI).'
+            },
+            {
+                key: 'd3',
+                dimensi: 'Keamanan Digital, Privasi & Amanah Data',
+                judul: '3. Keamanan Digital, Privasi Data & Nilai Amanah',
+                deskripsi: 'Menerapkan aturan hak akses sesuai peran, menjaga kerahasiaan data pribadi, jujur mencatat Jurnal Prompt AI, dan menggunakan bahasa yang membina.'
+            },
+            {
+                key: 'd4',
+                dimensi: 'Kolaborasi Tim & Peran Mentoring',
+                judul: '4. Kolaborasi Tim & Peran Mentoring (Termasuk Mentor XII)',
+                deskripsi: 'Pembagian peran konsisten, saling membantu, musyawarah berjalan baik, dan pendampingan oleh Mentor Kelas XII berdampak nyata pada kualitas karya.'
+            },
+            {
+                key: 'd5',
+                dimensi: 'Komunikasi, Presentasi & Dokumentasi',
+                judul: '5. Presentasi Demo Day & Kelengkapan Dokumentasi',
+                deskripsi: 'Penyampaian karya saat Gelar Karya jelas, santun, komunikatif, serta didukung panduan pengguna, dokumentasi, dan refleksi yang rapi.'
+            }
+        ];
+
+        /* ===================================================================
+           2. DATA AWAL (PRE-LOADED KELOMPOK KELAS X, XI, DAN MENTOR KELAS XII)
+           =================================================================== */
+
+        function getInitialSeedData() {
+            const kelompok = [
+                // Kelompok Kelas X (Dashboard Refleksi Pembelajaran Harian)
+                { id: 'grp_x_1', kelas: 'X', namaKelompok: 'Kelompok 1', judulProduk: 'Dashboard Refleksi Pembelajaran Harian - Tim 1', linkDemo: '' },
+                { id: 'grp_x_2', kelas: 'X', namaKelompok: 'Kelompok 2', judulProduk: 'Dashboard Refleksi Pembelajaran Harian - Tim 2', linkDemo: '' },
+                { id: 'grp_x_3', kelas: 'X', namaKelompok: 'Kelompok 3', judulProduk: 'Dashboard Refleksi Pembelajaran Harian - Tim 3', linkDemo: '' },
+                { id: 'grp_x_4', kelas: 'X', namaKelompok: 'Kelompok 4', judulProduk: 'Dashboard Refleksi Pembelajaran Harian - Tim 4', linkDemo: '' },
+
+                // Kelompok Kelas XI (Dashboard Mutaba'ah Yaumiyah Santri)
+                { id: 'grp_xi_1', kelas: 'XI', namaKelompok: 'Kelompok 1', judulProduk: 'Dashboard Mutaba’ah Yaumiyah Santri - Tim 1', linkDemo: '' },
+                { id: 'grp_xi_2', kelas: 'XI', namaKelompok: 'Kelompok 2', judulProduk: 'Dashboard Mutaba’ah Yaumiyah Santri - Tim 2', linkDemo: '' },
+                { id: 'grp_xi_3', kelas: 'XI', namaKelompok: 'Kelompok 3', judulProduk: 'Dashboard Mutaba’ah Yaumiyah Santri - Tim 3', linkDemo: '' },
+                { id: 'grp_xi_4', kelas: 'XI', namaKelompok: 'Kelompok 4', judulProduk: 'Dashboard Mutaba’ah Yaumiyah Santri - Tim 4', linkDemo: '' }
+            ];
+
+            const siswa = [
+                // ==================== KELAS X ====================
+                // Kelas X - Kelompok 1
+                { id: 's_x_1_1', nama: 'Anugrah Rilan Pratama Inaku', kelas: 'X', kelompokId: 'grp_x_1', peran: 'Ketua' },
+                { id: 's_x_1_2', nama: 'Moh. Fatnun Syamil Musa', kelas: 'X', kelompokId: 'grp_x_1', peran: 'Anggota' },
+                { id: 's_x_1_3', nama: 'Azzam Wildanum Mukhalladun', kelas: 'X', kelompokId: 'grp_x_1', peran: 'Anggota' },
+                { id: 's_x_1_4', nama: 'Nadif Asyraf Iqbal', kelas: 'X', kelompokId: 'grp_x_1', peran: 'Anggota' },
+
+                // Kelas X - Kelompok 2
+                { id: 's_x_2_1', nama: 'Moh. Syatir Al Zaqi Lahati', kelas: 'X', kelompokId: 'grp_x_2', peran: 'Ketua' },
+                { id: 's_x_2_2', nama: 'Ahmad Hafidz Khairy Rizkiandra', kelas: 'X', kelompokId: 'grp_x_2', peran: 'Anggota' },
+                { id: 's_x_2_3', nama: 'Moh. Kaysan Ali Rahman', kelas: 'X', kelompokId: 'grp_x_2', peran: 'Anggota' },
+                { id: 's_x_2_4', nama: 'Moh. Mirza Aiman Rahim', kelas: 'X', kelompokId: 'grp_x_2', peran: 'Anggota' },
+                { id: 's_x_2_5', nama: 'Alif Satria Prayoga', kelas: 'X', kelompokId: 'grp_x_2', peran: 'Anggota' },
+
+                // Kelas X - Kelompok 3
+                { id: 's_x_3_1', nama: 'Siti Masrurah Usman', kelas: 'X', kelompokId: 'grp_x_3', peran: 'Ketua' },
+                { id: 's_x_3_2', nama: 'Anayah Kalila Az Zahra Mohune', kelas: 'X', kelompokId: 'grp_x_3', peran: 'Anggota' },
+                { id: 's_x_3_3', nama: 'Mawaddah Al Amrie', kelas: 'X', kelompokId: 'grp_x_3', peran: 'Anggota' },
+                { id: 's_x_3_4', nama: 'Zhofirah Aghniyah K. Daud', kelas: 'X', kelompokId: 'grp_x_3', peran: 'Anggota' },
+                { id: 's_x_3_5', nama: 'Zistri Af Idaini', kelas: 'X', kelompokId: 'grp_x_3', peran: 'Anggota' },
+
+                // Kelas X - Kelompok 4
+                { id: 's_x_4_1', nama: 'Almairah Zivanna Sadat', kelas: 'X', kelompokId: 'grp_x_4', peran: 'Ketua' },
+                { id: 's_x_4_2', nama: 'Queenzha Oli’i', kelas: 'X', kelompokId: 'grp_x_4', peran: 'Anggota' },
+                { id: 's_x_4_3', nama: 'Shofiyyah N.B Mahadjani', kelas: 'X', kelompokId: 'grp_x_4', peran: 'Anggota' },
+                { id: 's_x_4_4', nama: 'Azharani Nur Ramadhani', kelas: 'X', kelompokId: 'grp_x_4', peran: 'Anggota' },
+                { id: 's_x_4_5', nama: 'Rif’ah Karimah Badja', kelas: 'X', kelompokId: 'grp_x_4', peran: 'Anggota' },
+
+                // ==================== KELAS XI ====================
+                // Kelas XI - Kelompok 1
+                { id: 's_xi_1_1', nama: 'Muhammad Faiz Dako', kelas: 'XI', kelompokId: 'grp_xi_1', peran: 'Ketua' },
+                { id: 's_xi_1_2', nama: 'Alif Firmansyah Monoarfa', kelas: 'XI', kelompokId: 'grp_xi_1', peran: 'Anggota' },
+                { id: 's_xi_1_3', nama: 'Dimas Nasir Potale', kelas: 'XI', kelompokId: 'grp_xi_1', peran: 'Anggota' },
+                { id: 's_xi_1_4', nama: 'Mohamad Jibran Nur Saleh', kelas: 'XI', kelompokId: 'grp_xi_1', peran: 'Anggota' },
+                { id: 's_xi_1_5', nama: 'Arafah Putra Ibrahim', kelas: 'XI', kelompokId: 'grp_xi_1', peran: 'Anggota' },
+
+                // Kelas XI - Kelompok 2
+                { id: 's_xi_2_1', nama: 'Aisyah Khumairah Suleman', kelas: 'XI', kelompokId: 'grp_xi_2', peran: 'Ketua' },
+                { id: 's_xi_2_2', nama: 'Adlina Nur Sabrina Yusuf', kelas: 'XI', kelompokId: 'grp_xi_2', peran: 'Anggota' },
+                { id: 's_xi_2_3', nama: 'Fathiyyah Naailah Abdullah', kelas: 'XI', kelompokId: 'grp_xi_2', peran: 'Anggota' },
+                { id: 's_xi_2_4', nama: 'Zuhairah Diniyyah Atifah Pakudu', kelas: 'XI', kelompokId: 'grp_xi_2', peran: 'Anggota' },
+                { id: 's_xi_2_5', nama: 'Nafilah Adzhimah Badja', kelas: 'XI', kelompokId: 'grp_xi_2', peran: 'Anggota' },
+
+                // Kelas XI - Kelompok 3
+                { id: 's_xi_3_1', nama: 'Faizah Jihaada Puteri', kelas: 'XI', kelompokId: 'grp_xi_3', peran: 'Ketua' },
+                { id: 's_xi_3_2', nama: 'Andi Aisyah Humaira Nurmuhammad', kelas: 'XI', kelompokId: 'grp_xi_3', peran: 'Anggota' },
+                { id: 's_xi_3_3', nama: 'Lutfia Nur Magfirah Pakaya', kelas: 'XI', kelompokId: 'grp_xi_3', peran: 'Anggota' },
+                { id: 's_xi_3_4', nama: "Nida'husniah R. Ma'ruf", kelas: 'XI', kelompokId: 'grp_xi_3', peran: 'Anggota' },
+                { id: 's_xi_3_5', nama: 'Najmah Fadhilah Munawar', kelas: 'XI', kelompokId: 'grp_xi_3', peran: 'Anggota' },
+
+                // Kelas XI - Kelompok 4
+                { id: 's_xi_4_1', nama: 'Rizya Chamasya Usman', kelas: 'XI', kelompokId: 'grp_xi_4', peran: 'Ketua' },
+                { id: 's_xi_4_2', nama: 'Shoffiyah Sholihah Adam', kelas: 'XI', kelompokId: 'grp_xi_4', peran: 'Anggota' },
+                { id: 's_xi_4_3', nama: 'Nurul Istiqomah R. Ali', kelas: 'XI', kelompokId: 'grp_xi_4', peran: 'Anggota' },
+                { id: 's_xi_4_4', nama: 'Azdah Adzkia Muhidin', kelas: 'XI', kelompokId: 'grp_xi_4', peran: 'Anggota' },
+
+                // ==================== MENTOR KELAS XII ====================
+                // Mentor di Kelas X - Kelompok 1
+                { id: 's_xii_x1_1', nama: 'Fathil Al Saajid Umar', kelas: 'XII', kelompokId: 'grp_x_1', peran: 'Mentor' },
+                { id: 's_xii_x1_2', nama: 'Syauqi Raihan Hasan', kelas: 'XII', kelompokId: 'grp_x_1', peran: 'Mentor' },
+                { id: 's_xii_x1_3', nama: 'Syahid Ahsan Amal Usman', kelas: 'XII', kelompokId: 'grp_x_1', peran: 'Mentor' },
+
+                // Mentor di Kelas X - Kelompok 2
+                { id: 's_xii_x2_1', nama: 'Zatya Mahardika', kelas: 'XII', kelompokId: 'grp_x_2', peran: 'Mentor' },
+                { id: 's_xii_x2_2', nama: 'Wahid Adrian Katili', kelas: 'XII', kelompokId: 'grp_x_2', peran: 'Mentor' },
+                { id: 's_xii_x2_3', nama: 'Caesar Jusuf Pratama', kelas: 'XII', kelompokId: 'grp_x_2', peran: 'Mentor' },
+
+                // Mentor di Kelas X - Kelompok 3
+                { id: 's_xii_x3_1', nama: 'Faizah Aliya Savira Idrus', kelas: 'XII', kelompokId: 'grp_x_3', peran: 'Mentor' },
+                { id: 's_xii_x3_2', nama: 'Khairunnisa Salsabila Lihawa', kelas: 'XII', kelompokId: 'grp_x_3', peran: 'Mentor' },
+                { id: 's_xii_x3_3', nama: 'Tiska Adam', kelas: 'XII', kelompokId: 'grp_x_3', peran: 'Mentor' },
+
+                // Mentor di Kelas X - Kelompok 4
+                { id: 's_xii_x4_1', nama: 'Dhean Rizki Djata', kelas: 'XII', kelompokId: 'grp_x_4', peran: 'Mentor' },
+                { id: 's_xii_x4_2', nama: 'Aljuhar R. Daud', kelas: 'XII', kelompokId: 'grp_x_4', peran: 'Mentor' },
+                { id: 's_xii_x4_3', nama: 'Muh. Fahri Attiyah Ismail', kelas: 'XII', kelompokId: 'grp_x_4', peran: 'Mentor' },
+
+                // Mentor di Kelas XI - Kelompok 1
+                { id: 's_xii_xi1_1', nama: 'Moh. Alfie Syahri Hunowu', kelas: 'XII', kelompokId: 'grp_xi_1', peran: 'Mentor' },
+                { id: 's_xii_xi1_2', nama: 'Rezky Alfahrezi Kasim', kelas: 'XII', kelompokId: 'grp_xi_1', peran: 'Mentor' },
+                { id: 's_xii_xi1_3', nama: 'Wanly Rezlani Lawodjo', kelas: 'XII', kelompokId: 'grp_xi_1', peran: 'Mentor' },
+
+                // Mentor di Kelas XI - Kelompok 2
+                { id: 's_xii_xi2_1', nama: 'Ahyan Keysan Jadulhaq Lalio', kelas: 'XII', kelompokId: 'grp_xi_2', peran: 'Mentor' },
+                { id: 's_xii_xi2_2', nama: 'Silvawati Tomomi', kelas: 'XII', kelompokId: 'grp_xi_2', peran: 'Mentor' },
+                { id: 's_xii_xi2_3', nama: 'Zahratul Maimuna Pautina', kelas: 'XII', kelompokId: 'grp_xi_2', peran: 'Mentor' },
+
+                // Mentor di Kelas XI - Kelompok 3
+                { id: 's_xii_xi3_1', nama: 'Khalisa Najiyah Yunus', kelas: 'XII', kelompokId: 'grp_xi_3', peran: 'Mentor' },
+                { id: 's_xii_xi3_2', nama: 'Khafifa S. Hanasi', kelas: 'XII', kelompokId: 'grp_xi_3', peran: 'Mentor' },
+
+                // Mentor di Kelas XI - Kelompok 4
+                { id: 's_xii_xi4_1', nama: 'Najma Kamila Hamzah', kelas: 'XII', kelompokId: 'grp_xi_4', peran: 'Mentor' },
+                { id: 's_xii_xi4_2', nama: 'Moh. Tristan Dunggio', kelas: 'XII', kelompokId: 'grp_xi_4', peran: 'Mentor' }
+            ];
+
+            return {
+                kelompok,
+                siswa,
+                penilaian: [],
+                customDeskripsi: {} // Jika wali kelas ingin mengedit deskripsi spesifik
+            };
+        }
+
+        /* ===================================================================
+           3. STATE MANAGEMENT & LOCALSTORAGE + GOOGLE APPS SCRIPT SYNC
+           =================================================================== */
+
+        const STORAGE_KEY = 'alishlah_gelarkarya_db_v2';
+        const PREV_STORAGE_KEY = 'alishlah_gelarkarya_db_v1';
+        const CONFIG_KEY = 'alishlah_gelarkarya_cfg_v1';
+        const EVALUATOR_KEY = 'alishlah_gelarkarya_eval_v1';
+
+        let appState = {
+            currentView: 'portal', // 'portal' | 'penilai' | 'walikelas' | 'admin'
+            lockedMode: false,     // true jika dibuka dengan ?role=penilai&lock=1
+            db: getInitialSeedData(),
+            gasUrl: DEFAULT_GAS_WEB_APP_URL || '',
+            cloudStatus: 'local',  // 'local' | 'connected' | 'error'
+            lastSync: null,
+
+            // State Penilai
+            evaluator: { nama: '', peran: '' }, // peran: 'Guru' | 'Bidang Pendidikan'
+            penilaiFilterKelas: 'ALL',
+            selectedKelompokId: null,
+            formGroupScores: { d1: 0, d2: 0, d3: 0, d4: 0, d5: 0 },
+            formGroupNote: '',
+            formCustomPerStudent: false,
+            formStudentScores: {}, // { siswaId: { d1..d5, catatan } }
+
+            // State Wali Kelas
+            selectedWaliKelas: 'XI',
+            waliSearch: '',
+
+            // State Admin
+            adminLoggedIn: false,
+            adminTab: 'kelola', // 'kelola' | 'rekap' | 'database'
+            adminFilterKelas: 'XI'
+        };
+
+        /**
+         * Memuat data dari localStorage dan konfigurasi URL parameter
+         */
+        function initApp() {
+            try {
+                // Muat konfigurasi URL Google Apps Script yang tersimpan di perangkat
+                const savedCfg = localStorage.getItem(CONFIG_KEY);
+                if (savedCfg) {
+                    const parsedCfg = JSON.parse(savedCfg);
+                    if (parsedCfg && typeof parsedCfg.gasUrl === 'string' && parsedCfg.gasUrl.trim()) {
+                        appState.gasUrl = parsedCfg.gasUrl.trim();
+                    }
+                }
+
+                // Muat data lokal (migrasi penilaian jika sebelumnya memakai v1)
+                const savedDb = localStorage.getItem(STORAGE_KEY);
+                if (savedDb) {
+                    const parsedDb = JSON.parse(savedDb);
+                    if (parsedDb && Array.isArray(parsedDb.kelompok) && Array.isArray(parsedDb.siswa)) {
+                        appState.db = {
+                            kelompok: parsedDb.kelompok,
+                            siswa: parsedDb.siswa,
+                            penilaian: parsedDb.penilaian || [],
+                            customDeskripsi: parsedDb.customDeskripsi || {}
+                        };
+                    }
+                } else {
+                    const oldDbRaw = localStorage.getItem(PREV_STORAGE_KEY);
+                    if (oldDbRaw) {
+                        const oldDb = JSON.parse(oldDbRaw);
+                        if (oldDb && Array.isArray(oldDb.penilaian)) {
+                            appState.db.penilaian = oldDb.penilaian;
+                        }
+                        if (oldDb && oldDb.customDeskripsi) {
+                            appState.db.customDeskripsi = oldDb.customDeskripsi;
+                        }
+                    }
+                    saveLocalDb();
+                }
+
+                // Muat sesi penilai sebelumnya (memudahkan guru jika ter-refresh)
+                const savedEval = sessionStorage.getItem(EVALUATOR_KEY);
+                if (savedEval) {
+                    appState.evaluator = JSON.parse(savedEval);
+                }
+
+                // Cek URL Query Parameter (?role=penilai / ?role=walikelas / ?role=admin)
+                const params = new URLSearchParams(window.location.search);
+                const roleParam = (params.get('role') || '').toLowerCase();
+                const lockParam = params.get('lock') === '1';
+
+                if (['penilai', 'walikelas', 'admin'].includes(roleParam)) {
+                    appState.currentView = roleParam;
+                    appState.lockedMode = lockParam;
+                }
+
+                // Jika mode terkunci (untuk link khusus Penilai/Wali Kelas), sembunyikan nav switcher
+                if (appState.lockedMode) {
+                    document.getElementById('topNavBar')?.classList.add('!hidden');
+                    document.getElementById('mobileMenuBtn')?.classList.add('!hidden');
+                }
+
+                updateSyncBadge();
+                renderApp();
+
+                // Jika GAS URL tersedia, tarik data terbaru otomatis dari Google Sheets
+                if (appState.gasUrl) {
+                    syncFromCloud(false);
+                }
+            } catch (err) {
+                console.error('Gagal inisialisasi aplikasi:', err);
+                showToast('Terjadi kesalahan memuat data lokal, menggunakan data awal.', 'error');
+                renderApp();
+            }
+        }
+
+        function saveLocalDb() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.db));
+            } catch (err) {
+                console.error('Gagal simpan ke localStorage:', err);
+            }
+        }
+
+        function saveGasConfig(url) {
+            appState.gasUrl = (url || '').trim();
+            localStorage.setItem(CONFIG_KEY, JSON.stringify({ gasUrl: appState.gasUrl }));
+            updateSyncBadge();
+        }
+
+        function updateSyncBadge() {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncLabel');
+            const btn = document.getElementById('syncBadgeBtn');
+            if (!dot || !label || !btn) return;
+
+            if (!appState.gasUrl) {
+                appState.cloudStatus = 'local';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                label.textContent = 'Mode Lokal (Demo)';
+                btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition';
+            } else if (appState.cloudStatus === 'connected') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                label.textContent = 'Google Sheets Aktif';
+                btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition';
+            } else if (appState.cloudStatus === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                label.textContent = 'Gagal Sinkron';
+                btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 transition';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-blue-500';
+                label.textContent = 'GAS Siap Sinkron';
+                btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 transition';
+            }
+        }
+
+        /**
+         * Tarik data penuh dari Google Apps Script (GET ?action=getAll)
+         */
+        async function syncFromCloud(showFeedback = true) {
+            if (!appState.gasUrl) {
+                if (showFeedback) {
+                    showToast('Aplikasi berjalan di Mode Lokal. Atur URL Google Apps Script di Panel Admin untuk database online.', 'info');
+                }
+                return false;
+            }
+            if (showFeedback) setLoading(true, 'Menarik data dari Google Sheets...');
+            try {
+                const sep = appState.gasUrl.includes('?') ? '&' : '?';
+                const response = await fetch(`${appState.gasUrl}${sep}action=getAll&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const result = await response.json();
+                if (result.status !== 'ok') throw new Error(result.message || 'Respon GAS tidak valid');
+
+                // Jika spreadsheet masih kosong sama sekali, biarkan data lokal atau informasikan admin
+                if (Array.isArray(result.kelompok) && result.kelompok.length > 0) {
+                    appState.db.kelompok = result.kelompok;
+                    appState.db.siswa = result.siswa || [];
+                    appState.db.penilaian = result.penilaian || [];
+                    saveLocalDb();
+                } else if (Array.isArray(result.penilaian) && result.penilaian.length > 0) {
+                    appState.db.penilaian = result.penilaian;
+                    saveLocalDb();
+                }
+
+                appState.cloudStatus = 'connected';
+                appState.lastSync = new Date();
+                updateSyncBadge();
+                renderApp();
+                if (showFeedback) showToast('Berhasil sinkronisasi data dari Google Sheets!', 'success');
+                return true;
+            } catch (err) {
+                console.error('GAS Sync Error:', err);
+                appState.cloudStatus = 'error';
+                updateSyncBadge();
+                if (showFeedback) showToast('Gagal terhubung ke Google Apps Script. Cek URL & izin akses Web App.', 'error');
+                return false;
+            } finally {
+                if (showFeedback) setLoading(false);
+            }
+        }
+
+        /**
+         * Kirim aksi POST ke Google Apps Script menggunakan text/plain agar bebas blokir CORS di GitHub Pages
+         */
+        async function postToGas(payload, loadingMsg = 'Menyimpan ke Google Sheets...') {
+            if (!appState.gasUrl) return { ok: true, localOnly: true };
+            setLoading(true, loadingMsg);
+            try {
+                const response = await fetch(appState.gasUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (result.status !== 'ok') throw new Error(result.message || 'Gagal menyimpan di server');
+                appState.cloudStatus = 'connected';
+                appState.lastSync = new Date();
+                updateSyncBadge();
+                return { ok: true, data: result };
+            } catch (err) {
+                console.error('GAS POST Error:', err);
+                appState.cloudStatus = 'error';
+                updateSyncBadge();
+                return { ok: false, error: err.message };
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        /* ===================================================================
+           4. KALKULASI NILAI RATA-RATA & GENERATOR DESKRIPSI RAPOR OTOMATIS
+           =================================================================== */
+
+        /**
+         * Menghitung rata-rata semua penilaian yang masuk untuk seorang siswa
+         */
+        function computeStudentStats(siswaId) {
+            const records = appState.db.penilaian.filter(p => p.siswaId === siswaId);
+            if (records.length === 0) {
+                return {
+                    count: 0,
+                    guruCount: 0,
+                    yayasanCount: 0,
+                    d1: 0, d2: 0, d3: 0, d4: 0, d5: 0,
+                    rataRata: 0,
+                    predikat: '-',
+                    badgeClass: 'bg-slate-100 text-slate-600',
+                    records: []
+                };
+            }
+
+            let s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0;
+            let guruCount = 0, yayasanCount = 0;
+
+            records.forEach(r => {
+                s1 += Number(r.d1) || 0;
+                s2 += Number(r.d2) || 0;
+                s3 += Number(r.d3) || 0;
+                s4 += Number(r.d4) || 0;
+                s5 += Number(r.d5) || 0;
+                if (r.penilaiPeran === 'Bidang Pendidikan') yayasanCount++;
+                else guruCount++;
+            });
+
+            const n = records.length;
+            const d1 = +(s1 / n).toFixed(2);
+            const d2 = +(s2 / n).toFixed(2);
+            const d3 = +(s3 / n).toFixed(2);
+            const d4 = +(s4 / n).toFixed(2);
+            const d5 = +(s5 / n).toFixed(2);
+            const rataRata = +((d1 + d2 + d3 + d4 + d5) / 5).toFixed(2);
+
+            let predikat = 'Perlu Bimbingan';
+            let badgeClass = 'bg-rose-100 text-rose-800 border border-rose-200';
+            if (rataRata >= 3.5) {
+                predikat = 'Sangat Baik';
+                badgeClass = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+            } else if (rataRata >= 2.75) {
+                predikat = 'Baik';
+                badgeClass = 'bg-blue-100 text-blue-800 border border-blue-200';
+            } else if (rataRata >= 2.0) {
+                predikat = 'Cukup';
+                badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+            }
+
+            return { count: n, guruCount, yayasanCount, d1, d2, d3, d4, d5, rataRata, predikat, badgeClass, records };
+        }
+
+        /**
+         * Generator Deskripsi Rapor Kokurikuler Otomatis (Mengacu Bagian N Dokumen Kokurikuler)
+         * Ringkas, positif, edukatif, siap salin ke kolom Deskripsi Kokurikuler Rapor.
+         */
+        function generateAutoDeskripsi(siswa, stats) {
+            if (!stats || stats.count === 0) {
+                return `Belum ada data penilaian Gelar Karya yang masuk untuk Ananda ${siswa.nama}.`;
+            }
+
+            const kelompok = appState.db.kelompok.find(k => k.id === siswa.kelompokId);
+            const namaKelompokLengkap = kelompok ? `${kelompok.namaKelompok} (Kelas ${kelompok.kelas})` : 'kelompoknya';
+
+            // Pemetaan frasa kekuatan & penguatan sesuai konteks Kelas X, XI, dan XII (Mentor)
+            const phraseBank = {
+                'X': {
+                    konteks: 'membangun dashboard refleksi pembelajaran harian berbasis AI',
+                    strength: {
+                        d1: 'menunjukkan penalaran kritis dalam memverifikasi hasil AI serta memahami alur kerja dashboard',
+                        d2: 'menunjukkan kreativitas dalam merancang tampilan dan fitur refleksi belajar yang ramah pengguna',
+                        d3: 'menjaga amanah, kejujuran pencatatan prompt, serta privasi data refleksi teman',
+                        d4: 'berkolaborasi secara aktif dan bertanggung jawab dalam penyelesaian proyek kelompok',
+                        d5: 'mengomunikasikan hasil karya secara jelas dan menyusun dokumentasi pengguna dengan rapi'
+                    },
+                    growth: {
+                        d1: 'pengujian logika dan pemahaman cara kerja kode hasil AI secara lebih mendalam',
+                        d2: 'penyempurnaan fitur serta kenyamanan antarmuka dashboard bagi pengguna',
+                        d3: 'ketelitian dalam menjaga privasi data dan kelengkapan Jurnal Prompt AI',
+                        d4: 'inisiatif kolaborasi dan pembagian peran yang lebih merata dalam kelompok',
+                        d5: 'ketepatan dokumentasi serta kepercayaan diri saat mempresentasikan karya'
+                    }
+                },
+                'XI': {
+                    konteks: 'membangun dashboard mutaba’ah yaumiyah santri berbasis AI',
+                    strength: {
+                        d1: 'menunjukkan penalaran kritis saat menguji akses data dan memverifikasi hasil AI',
+                        d2: 'menunjukkan kreativitas dalam merancang dashboard mutaba’ah yang bermanfaat bagi santri dan orang tua',
+                        d3: 'menjaga amanah, adab, serta kerahasiaan data ibadah dan aturan hak akses pengguna',
+                        d4: 'berkolaborasi dengan solid serta menjalankan peran proyek secara konsisten',
+                        d5: 'mempresentasikan karya dengan komunikatif serta menyiapkan panduan pengguna yang jelas'
+                    },
+                    growth: {
+                        d1: 'ketajaman pengujian fungsional dan pemahaman teknis terhadap hasil AI',
+                        d2: 'pengembangan antarmuka yang lebih ringan dan mudah diakses oleh orang tua',
+                        d3: 'penguatan validasi keamanan akses silang serta kedisiplinan etika data',
+                        d4: 'konsistensi komunikasi dan sinergi antaranggota selama proses pengembangan',
+                        d5: 'ketepatan dokumentasi teknis agar karyanya mudah dirawat dan digunakan'
+                    }
+                },
+                'XII': {
+                    konteks: `mendampingi ${namaKelompokLengkap} sebagai mentor dan tim penjamin mutu dashboard berbasis AI`,
+                    strength: {
+                        d1: 'menunjukkan penalaran kritis dalam menguji keamanan serta mengevaluasi kualitas dashboard secara independen',
+                        d2: 'memberikan masukan solutif yang kreatif untuk meningkatkan kegunaan produk adik kelas',
+                        d3: 'menegakkan standar etika digital, privasi data anak, dan keamanan aplikasi dengan penuh tanggung jawab',
+                        d4: 'menunjukkan kepemimpinan dan kolaborasi yang membina selama mendampingi adik kelas',
+                        d5: 'menyampaikan umpan balik, presentasi, serta panduan pemeliharaan secara jelas dan terstruktur'
+                    },
+                    growth: {
+                        d1: 'kedalaman analisis temuan uji mutu dan rekomendasi perbaikan teknis',
+                        d2: 'eksplorasi alternatif solusi antarmuka saat membimbing tim pengembang',
+                        d3: 'ketelitian verifikasi daftar periksa keamanan data sebelum tahap serah terima',
+                        d4: 'intensitas koordinasi pendampingan agar seluruh anggota kelompok binaan berkembang merata',
+                        d5: 'kelengkapan penyusunan SOP dan dokumentasi evaluasi dampak secara sistematis'
+                    }
+                }
+            };
+
+            const bank = phraseBank[siswa.kelas] || phraseBank['XI'];
+
+            // Urutkan dimensi dari skor tertinggi ke terendah
+            const dimList = [
+                { key: 'd1', score: stats.d1 },
+                { key: 'd2', score: stats.d2 },
+                { key: 'd3', score: stats.d3 },
+                { key: 'd4', score: stats.d4 },
+                { key: 'd5', score: stats.d5 }
+            ].sort((a, b) => b.score - a.score);
+
+            const top1 = dimList[0];
+            const top2 = dimList[1];
+            const lowest = dimList[dimList.length - 1];
+
+            // Frasa tingkat capaian
+            const levelWord = (score) => {
+                if (score >= 3.5) return 'sangat baik';
+                if (score >= 2.75) return 'baik';
+                if (score >= 2.0) return 'cukup baik';
+                return 'mulai berkembang';
+            };
+
+            const peranTambahan = siswa.peran === 'Ketua'
+                ? ' sebagai ketua kelompok'
+                : (siswa.kelas === 'XII' ? '' : '');
+
+            // Kalimat 1: Apresiasi kekuatan utama
+            let kalimat1 = `Ananda ${siswa.nama} ${levelWord(top1.score)} dalam ${bank.strength[top1.key]} saat ${bank.konteks}${peranTambahan}, serta ${levelWord(top2.score)} dalam ${bank.strength[top2.key]}.`;
+
+            // Kalimat 2: Saran penguatan yang membina & positif
+            let kalimat2 = '';
+            if (lowest.score >= 3.6) {
+                kalimat2 = ` Ananda diharapkan terus mempertahankan keteladanan, amanah digital, dan konsistensi berkarya pada proyek inovatif berikutnya.`;
+            } else if (lowest.score >= 2.75) {
+                kalimat2 = ` Ananda perlu menguatkan ${bank.growth[lowest.key]} agar karyanya semakin optimal dan mudah dirawat.`;
+            } else {
+                kalimat2 = ` Dengan pendampingan berkelanjutan, Ananda perlu meningkatkan ${bank.growth[lowest.key]} agar capaian kolaborasi dan mutunya semakin matang.`;
+            }
+
+            return (kalimat1 + kalimat2).replace(/\s+/g, ' ').trim();
+        }
+
+        /* ===================================================================
+           5. NAVIGASI & RENDER UTAMA
+           =================================================================== */
+
+        function navigateTo(view) {
+            if (appState.lockedMode && view !== appState.currentView) return;
+            appState.currentView = view;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderApp();
+        }
+
+        function updateNavActiveState() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-nav') === appState.currentView;
+                if (active) {
+                    btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-800 shadow-xs transition';
+                } else {
+                    btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition';
+                }
+            });
+        }
+
+        function renderApp() {
+            updateNavActiveState();
+            const container = document.getElementById('appContainer');
+            if (!container) return;
+
+            if (appState.currentView === 'portal') {
+                container.innerHTML = renderPortalView();
+            } else if (appState.currentView === 'penilai') {
+                container.innerHTML = renderPenilaiView();
+            } else if (appState.currentView === 'walikelas') {
+                container.innerHTML = renderWaliKelasView();
+            } else if (appState.currentView === 'admin') {
+                container.innerHTML = renderAdminView();
+            }
+        }
+
+        /* ===================================================================
+           6. VIEW 1: PORTAL BERANDA
+           =================================================================== */
+
+        function renderPortalView() {
+            const totalSiswa = appState.db.siswa.length;
+            const totalKelompok = appState.db.kelompok.length;
+            const uniquePenilai = new Set(appState.db.penilaian.map(p => `${p.penilaiNama}|${p.penilaiPeran}`)).size;
+            const siswaDinilai = new Set(appState.db.penilaian.map(p => p.siswaId)).size;
+
+            return `
+            <div class="fade-in space-y-8">
+                <!-- Hero Banner -->
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-800 to-teal-800 text-white p-6 sm:p-10 shadow-xl">
+                    <div class="absolute -right-12 -top-12 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="absolute -left-10 -bottom-16 w-56 h-56 bg-gold-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="relative z-10 max-w-3xl">
+                        <div class="flex items-center gap-3.5 mb-4">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 p-1.5 shadow-lg shrink-0 flex items-center justify-center">
+                                <img src="${SCHOOL_LOGO_URL}"
+                                     alt="Logo SMAIT Al Ishlah Gorontalo"
+                                     onerror="this.onerror=null;this.src='${SCHOOL_LOGO_FALLBACK}';"
+                                     class="w-full h-full object-contain rounded-xl">
+                            </div>
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-emerald-100 text-xs font-semibold border border-white/15">
+                                <span class="w-2 h-2 rounded-full bg-gold-500"></span>
+                                Kokurikuler Semester Ganjil 2026/2027 • Demo Day
+                            </span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
+                            Inovator Muda Al Ishlah
+                        </h2>
+                        <p class="text-emerald-100 text-sm sm:text-base leading-relaxed mb-6">
+                            Sistem pengolahan nilai Gelar Karya Dashboard Berbasis AI untuk <strong>Kelas X</strong> (Refleksi Pembelajaran), <strong>Kelas XI</strong> (Mutaba’ah Yaumiyah Santri), dan <strong>Kelas XII</strong> (Mentor & Tim Mutu Keamanan).
+                        </p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5">
+                                <p class="text-xs text-emerald-200">Total Kelompok</p>
+                                <p class="text-2xl font-extrabold mt-0.5">${totalKelompok}</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5">
+                                <p class="text-xs text-emerald-200">Total Siswa</p>
+                                <p class="text-2xl font-extrabold mt-0.5">${totalSiswa}</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5">
+                                <p class="text-xs text-emerald-200">Penilai Aktif</p>
+                                <p class="text-2xl font-extrabold mt-0.5">${uniquePenilai}</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5">
+                                <p class="text-xs text-emerald-200">Siswa Dinilai</p>
+                                <p class="text-2xl font-extrabold mt-0.5">${siswaDinilai} <span class="text-xs font-normal text-emerald-200">/ ${totalSiswa}</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Kartu Akses Utama (2 Frontend + 1 Admin) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Frontend 1: Penilai -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg hover:border-brand-300 transition flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">Frontend 1</span>
+                            <h3 class="text-lg font-bold text-slate-900 mt-3">Penilai Gelar Karya</h3>
+                            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                Khusus <strong>Semua Guru</strong> dan <strong>Bidang Pendidikan (Yayasan)</strong>. Input nilai skala 4–1 (Sangat Sesuai s.d. Tidak Sesuai) per kelompok & siswa.
+                            </p>
+                        </div>
+                        <button onclick="navigateTo('penilai')" class="mt-6 w-full py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            Buka Frontend Penilai
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Frontend 2: Wali Kelas -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg hover:border-blue-300 transition flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">Frontend 2</span>
+                            <h3 class="text-lg font-bold text-slate-900 mt-3">Wali Kelas & Rapor</h3>
+                            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                Akses untuk <strong>Wahyuningsih Piu (X)</strong>, <strong>Silvani Rahman (XI)</strong>, & <strong>Mardia Kai (XII)</strong>. Lihat rata-rata & salin deskripsi kokurikuler otomatis.
+                            </p>
+                        </div>
+                        <button onclick="navigateTo('walikelas')" class="mt-6 w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            Buka Frontend Wali Kelas
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Panel Admin -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg hover:border-amber-300 transition flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Pengelola</span>
+                            <h3 class="text-lg font-bold text-slate-900 mt-3">Admin & Database GAS</h3>
+                            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                Kelola data siswa <strong>Kelas X & Mentor Kelas XII</strong>, kelola kelompok, pantau rekap masuk, dan salin script database <strong>Google Apps Script</strong>.
+                            </p>
+                        </div>
+                        <button onclick="navigateTo('admin')" class="mt-6 w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            Masuk Panel Admin
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Program Kokurikuler per Jenjang -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
+                    <h3 class="text-base font-bold text-slate-900 mb-4">Ringkasan Peran Jenjang pada Gelar Karya</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${['X', 'XI', 'XII'].map(kls => {
+                            const info = WALI_KELAS_MAP[kls];
+                            const jmlSiswa = appState.db.siswa.filter(s => s.kelas === kls).length;
+                            return `
+                            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${kls === 'XII' ? 'bg-purple-100 text-purple-800' : 'bg-brand-100 text-brand-800'}">Kelas ${kls}</span>
+                                    <span class="text-xs font-semibold text-slate-500">${jmlSiswa} Siswa</span>
+                                </div>
+                                <p class="text-sm font-bold text-slate-800">${info.temaProduk}</p>
+                                <p class="text-xs text-slate-500 mt-2">Wali Kelas: <strong class="text-slate-700">${info.nama}</strong></p>
+                                <p class="text-[11px] text-slate-500 mt-1">Dimensi: ${info.dimensiUtama}</p>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        /* ===================================================================
+           7. VIEW 2: FRONTEND PENILAI GELAR KARYA (GURU & BIDANG PENDIDIKAN)
+           =================================================================== */
+
+        function renderPenilaiView() {
+            // Langkah 1: Jika penilai belum mengisi identitas (Nama + Peran)
+            if (!appState.evaluator.nama || !appState.evaluator.peran) {
+                return `
+                <div class="max-w-lg mx-auto fade-in">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8">
+                        <div class="text-center mb-6">
+                            <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 p-1.5 shadow-sm flex items-center justify-center mx-auto mb-3">
+                                <img src="${SCHOOL_LOGO_URL}"
+                                     alt="Logo SMAIT Al Ishlah Gorontalo"
+                                     onerror="this.onerror=null;this.src='${SCHOOL_LOGO_FALLBACK}';"
+                                     class="w-full h-full object-contain rounded-xl">
+                            </div>
+                            <h2 class="text-xl font-extrabold text-slate-900">Identitas Penilai Gelar Karya</h2>
+                            <p class="text-sm text-slate-500 mt-1">Masukkan nama lengkap Anda dan pilih peran penilai sebelum memulai penilaian.</p>
+                        </div>
+
+                        <form onsubmit="handleEvaluatorLogin(event)" class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Penilai</label>
+                                <input type="text" id="evalNamaInput" required placeholder="Contoh: Ust. Ahmad Fauzi / Ibu Siti Rahma"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-200 outline-none text-sm transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Peran / Unsur Penilai</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="evalPeran" value="Guru" required class="peer sr-only" checked>
+                                        <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50 transition text-center">
+                                            <p class="font-bold text-slate-900 text-sm">Guru</p>
+                                            <p class="text-xs text-slate-500 mt-0.5">Dewan Guru SMAIT Al Ishlah</p>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="evalPeran" value="Bidang Pendidikan" required class="peer sr-only">
+                                        <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-gold-600 peer-checked:bg-gold-50 transition text-center">
+                                            <p class="font-bold text-slate-900 text-sm">Bidang Pendidikan</p>
+                                            <p class="text-xs text-slate-500 mt-0.5">Perwakilan Yayasan Al Ishlah</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-md transition">
+                                Mulai Menilai Gelar Karya
+                            </button>
+                        </form>
+                    </div>
+                </div>`;
+            }
+
+            // Langkah 2: Penilai sudah login -> Tampilkan daftar kelompok atau form penilaian kelompok terpilih
+            const evalBar = `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl ${appState.evaluator.peran === 'Bidang Pendidikan' ? 'bg-gold-100 text-gold-700' : 'bg-brand-100 text-brand-700'} flex items-center justify-center font-bold text-base shrink-0">
+                            ${escapeHtml(appState.evaluator.nama.charAt(0).toUpperCase())}
+                        </div>
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2">
+                                <p class="text-sm font-bold text-slate-900">${escapeHtml(appState.evaluator.nama)}</p>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${appState.evaluator.peran === 'Bidang Pendidikan' ? 'bg-gold-100 text-amber-800' : 'bg-brand-100 text-brand-800'}">
+                                    ${escapeHtml(appState.evaluator.peran)}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500">Pilih kelompok yang sedang dikunjungi untuk mengisi skala penilaian 4–1.</p>
+                        </div>
+                    </div>
+                    <button onclick="logoutEvaluator()" class="self-start sm:self-center px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Ganti Penilai
+                    </button>
+                </div>`;
+
+            // Jika sedang membuka Form Penilaian Kelompok
+            if (appState.selectedKelompokId) {
+                return `<div class="fade-in">${evalBar}${renderPenilaianForm()}</div>`;
+            }
+
+            // Daftar Kelompok yang dapat dinilai
+            const filteredKelompok = appState.db.kelompok.filter(k =>
+                appState.penilaiFilterKelas === 'ALL' ? true : k.kelas === appState.penilaiFilterKelas
+            );
+
+            return `
+            <div class="fade-in">
+                ${evalBar}
+
+                <!-- Filter Kelas -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Daftar Kelompok Gelar Karya</h2>
+                        <p class="text-xs text-slate-500">Siswa Kelas XII yang menjadi Mentor tampil otomatis di dalam kelompok binaannya.</p>
+                    </div>
+                    <div class="inline-flex bg-slate-200/70 p-1 rounded-xl self-start">
+                        ${['ALL', 'X', 'XI'].map(f => `
+                            <button onclick="appState.penilaiFilterKelas='${f}'; renderApp()"
+                                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${appState.penilaiFilterKelas === f ? 'bg-white text-brand-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                                ${f === 'ALL' ? 'Semua Kelompok' : 'Kelas ' + f}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                ${filteredKelompok.length === 0 ? `
+                    <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
+                        <p class="text-sm font-semibold text-slate-700">Belum ada kelompok terdaftar untuk filter ini.</p>
+                        <p class="text-xs text-slate-500 mt-1">Admin dapat menambahkan kelompok Kelas X dan Mentor Kelas XII melalui Panel Admin.</p>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${filteredKelompok.map(k => {
+                            const members = appState.db.siswa.filter(s => s.kelompokId === k.id);
+                            const mainMembers = members.filter(s => s.kelas !== 'XII');
+                            const mentors = members.filter(s => s.kelas === 'XII');
+                            const ketua = mainMembers.find(s => s.peran === 'Ketua');
+
+                            // Cek apakah penilai saat ini sudah menilai kelompok ini
+                            const sudahDinilai = members.some(m =>
+                                appState.db.penilaian.some(p =>
+                                    p.siswaId === m.id &&
+                                    p.penilaiNama.toLowerCase() === appState.evaluator.nama.toLowerCase() &&
+                                    p.penilaiPeran === appState.evaluator.peran
+                                )
+                            );
+
+                            return `
+                            <div class="bg-white rounded-2xl border ${sudahDinilai ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2 mb-2">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${k.kelas === 'X' ? 'bg-indigo-100 text-indigo-800' : 'bg-brand-100 text-brand-800'}">Kelas ${k.kelas}</span>
+                                            <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(k.namaKelompok)}</h3>
+                                        </div>
+                                        ${sudahDinilai
+                                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0">✓ Sudah Dinilai</span>`
+                                            : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Belum Dinilai</span>`
+                                        }
+                                    </div>
+                                    <p class="text-xs font-medium text-slate-600 mb-3">${escapeHtml(k.judulProduk || WALI_KELAS_MAP[k.kelas].temaProduk)}</p>
+
+                                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1.5">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Anggota (${mainMembers.length} Siswa)</p>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            ${mainMembers.map(m => `
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs ${m.peran === 'Ketua' ? 'bg-brand-100 text-brand-900 font-semibold' : 'bg-white border border-slate-200 text-slate-700'}">
+                                                    ${m.peran === 'Ketua' ? '★ ' : ''}${escapeHtml(m.nama)}
+                                                </span>
+                                            `).join('') || '<span class="text-xs text-slate-400 italic">Belum ada anggota</span>'}
+                                        </div>
+                                        ${mentors.length > 0 ? `
+                                            <div class="pt-1.5 mt-1.5 border-t border-slate-200/70">
+                                                <p class="text-[11px] font-bold uppercase tracking-wider text-purple-600 mb-1">Mentor Kelas XII</p>
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    ${mentors.map(mt => `
+                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-purple-100 text-purple-900 font-semibold">
+                                                            Mentor: ${escapeHtml(mt.nama)}
+                                                        </span>
+                                                    `).join('')}
+                                                </div>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+
+                                <button onclick="openKelompokScoring('${k.id}')" class="w-full py-3 rounded-xl font-bold text-sm transition ${sudahDinilai ? 'bg-white border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50' : 'bg-brand-700 hover:bg-brand-800 text-white shadow-sm'}">
+                                    ${sudahDinilai ? 'Perbarui / Lihat Penilaian' : 'Nilai Kelompok Ini'}
+                                </button>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `}
+            </div>`;
+        }
+
+        /**
+         * Form Penilaian Detail per Kelompok (Skala 4 Sangat Sesuai s.d. 1 Tidak Sesuai)
+         */
+        function renderPenilaianForm() {
+            const kelompok = appState.db.kelompok.find(k => k.id === appState.selectedKelompokId);
+            if (!kelompok) return '';
+            const members = appState.db.siswa.filter(s => s.kelompokId === kelompok.id);
+
+            const allGroupFilled = RUBRIK_KRITERIA.every(r => appState.formGroupScores[r.key] > 0);
+            const avgPreview = allGroupFilled
+                ? ((appState.formGroupScores.d1 + appState.formGroupScores.d2 + appState.formGroupScores.d3 + appState.formGroupScores.d4 + appState.formGroupScores.d5) / 5).toFixed(2)
+                : '-';
+
+            return `
+            <div class="space-y-5">
+                <!-- Header Kembali & Info Kelompok -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="appState.selectedKelompokId=null; renderApp()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-xs">
+                        ← Kembali ke Daftar Kelompok
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-100 text-brand-800">Kelas ${kelompok.kelas}</span>
+                        <span class="text-sm font-extrabold text-slate-900">${escapeHtml(kelompok.namaKelompok)}</span>
+                    </div>
+                </div>
+
+                <!-- Kartu Info Produk & Legenda Skala -->
+                <div class="bg-gradient-to-r from-brand-800 to-teal-800 text-white rounded-2xl p-5 shadow-md">
+                    <h3 class="text-lg font-extrabold">${escapeHtml(kelompok.namaKelompok)} — Kelas ${kelompok.kelas}</h3>
+                    <p class="text-xs sm:text-sm text-emerald-100 mt-0.5">${escapeHtml(kelompok.judulProduk || WALI_KELAS_MAP[kelompok.kelas].temaProduk)}</p>
+                    <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span class="font-semibold text-emerald-200">Keterangan Skala:</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/30 border border-emerald-300/30 font-semibold">4 = Sangat Sesuai</span>
+                        <span class="px-2 py-0.5 rounded bg-blue-500/30 border border-blue-300/30 font-semibold">3 = Sesuai</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-500/30 border border-amber-300/30 font-semibold">2 = Kurang Sesuai</span>
+                        <span class="px-2 py-0.5 rounded bg-rose-500/30 border border-rose-300/30 font-semibold">1 = Tidak Sesuai</span>
+                    </div>
+                </div>
+
+                <!-- Rubrik Penilaian Utama (Skala 4 -> 3 -> 2 -> 1) -->
+                <div class="space-y-4">
+                    ${RUBRIK_KRITERIA.map(item => {
+                        const selectedVal = appState.formGroupScores[item.key] || 0;
+                        return `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                            <div class="mb-3">
+                                <h4 class="text-sm sm:text-base font-bold text-slate-900">${item.judul}</h4>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">${item.deskripsi}</p>
+                            </div>
+                            <!-- Tombol Skala disusun dari Sangat Sesuai (4) sampai Tidak Sesuai (1) -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                ${RATING_SCALE.map(sc => {
+                                    const active = selectedVal === sc.value;
+                                    return `
+                                    <button type="button" onclick="setGroupScore('${item.key}', ${sc.value})"
+                                        class="p-3 rounded-xl border-2 text-left transition flex flex-col justify-between min-h-[68px] ${active
+                                            ? `${sc.colorBg} text-white border-transparent shadow-md scale-[1.01]`
+                                            : `bg-slate-50 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300`}">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-lg font-extrabold leading-none">${sc.value}</span>
+                                            ${active ? '<span class="text-xs font-bold">✓</span>' : ''}
+                                        </div>
+                                        <span class="text-xs font-bold mt-1.5 leading-tight ${active ? 'text-white' : 'text-slate-700'}">${sc.label}</span>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+
+                <!-- Catatan Umum Kelompok -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                    <label class="block text-sm font-bold text-slate-800 mb-1.5">Catatan / Apresiasi Penilai (Opsional)</label>
+                    <textarea id="groupNoteInput" rows="2" oninput="appState.formGroupNote = this.value"
+                        placeholder="Tuliskan apresiasi singkat atau saran perbaikan untuk kelompok ini..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-200 outline-none text-sm">${escapeHtml(appState.formGroupNote)}</textarea>
+                </div>
+
+                <!-- Opsi Penyesuaian Nilai Individual per Anggota & Mentor Kelas XII -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Daftar Anggota & Mentor Penerima Nilai (${members.length} Siswa)</h4>
+                            <p class="text-xs text-slate-500">Secara otomatis nilai di atas berlaku untuk seluruh anggota. Aktifkan penyesuaian jika ada perbedaan nilai per anak.</p>
+                        </div>
+                        <button type="button" onclick="toggleCustomPerStudent()" class="self-start sm:self-center px-3.5 py-2 rounded-xl text-xs font-bold border transition ${appState.formCustomPerStudent ? 'bg-brand-50 border-brand-400 text-brand-800' : 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100'}">
+                            ${appState.formCustomPerStudent ? '✓ Mode Penyesuaian Aktif' : 'Sesuaikan Nilai per Siswa'}
+                        </button>
+                    </div>
+
+                    ${!appState.formCustomPerStudent ? `
+                        <div class="flex flex-wrap gap-2">
+                            ${members.map(m => `
+                                <span class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${m.kelas === 'XII' ? 'bg-purple-50 border-purple-200 text-purple-900' : 'bg-slate-50 border-slate-200 text-slate-800'}">
+                                    ${escapeHtml(m.nama)}
+                                    <span class="text-[10px] opacity-75 ml-1">(${m.kelas === 'XII' ? 'Mentor XII' : m.peran})</span>
+                                </span>
+                            `).join('')}
+                        </div>
+                    ` : `
+                        <div class="space-y-3 mt-4">
+                            ${members.map(m => {
+                                const sc = appState.formStudentScores[m.id] || { ...appState.formGroupScores };
+                                return `
+                                <div class="p-3.5 rounded-xl border ${m.kelas === 'XII' ? 'border-purple-200 bg-purple-50/40' : 'border-slate-200 bg-slate-50/70'}">
+                                    <div class="flex items-center justify-between mb-2.5">
+                                        <p class="text-sm font-bold text-slate-900">${escapeHtml(m.nama)}</p>
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${m.kelas === 'XII' ? 'bg-purple-100 text-purple-800' : 'bg-brand-100 text-brand-800'}">
+                                            ${m.kelas === 'XII' ? 'Mentor Kelas XII' : `${m.peran} • Kls ${m.kelas}`}
+                                        </span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                                        ${RUBRIK_KRITERIA.map((rk, idx) => `
+                                            <div class="bg-white rounded-lg p-2 border border-slate-200">
+                                                <p class="text-[10px] font-semibold text-slate-500 truncate mb-1.5" title="${rk.dimensi}">Aspek ${idx + 1}</p>
+                                                <div class="grid grid-cols-4 gap-1">
+                                                    ${[4,3,2,1].map(v => `
+                                                        <button type="button" onclick="setStudentScore('${m.id}', '${rk.key}', ${v})"
+                                                            class="py-1 rounded text-xs font-bold transition ${sc[rk.key] === v ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                                                            ${v}
+                                                        </button>
+                                                    `).join('')}
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+
+                <!-- Bar Simpan Penilaian -->
+                <div class="sticky bottom-3 z-30 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-center sm:text-left">
+                        <p class="text-xs text-slate-500">Rata-rata Nilai Input Saat Ini</p>
+                        <p class="text-lg font-extrabold text-brand-800">${avgPreview} <span class="text-xs font-normal text-slate-500">/ 4.00 (${members.length} siswa)</span></p>
+                    </div>
+                    <button type="button" onclick="submitPenilaianKelompok()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-md transition">
+                        Simpan Penilaian Gelar Karya
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        /* ===================================================================
+           8. VIEW 3: FRONTEND WALI KELAS & DESKRIPSI RAPOR OTOMATIS
+           =================================================================== */
+
+        function renderWaliKelasView() {
+            const kls = appState.selectedWaliKelas;
+            const waliInfo = WALI_KELAS_MAP[kls];
+
+            // Ambil siswa kelas terpilih
+            const siswaKelas = appState.db.siswa
+                .filter(s => s.kelas === kls)
+                .filter(s => !appState.waliSearch || s.nama.toLowerCase().includes(appState.waliSearch.toLowerCase()));
+
+            const allSiswaKelas = appState.db.siswa.filter(s => s.kelas === kls);
+            const statsList = allSiswaKelas.map(s => ({ siswa: s, stats: computeStudentStats(s.id) }));
+            const dinilaiList = statsList.filter(x => x.stats.count > 0);
+            const avgKelas = dinilaiList.length > 0
+                ? (dinilaiList.reduce((acc, x) => acc + x.stats.rataRata, 0) / dinilaiList.length).toFixed(2)
+                : '-';
+
+            return `
+            <div class="fade-in space-y-6">
+                <!-- Pilihan Wali Kelas (3 Kelas) -->
+                <div class="no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900">Portal Wali Kelas & Deskripsi Rapor Kokurikuler</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Pilih kelas Anda untuk melihat rata-rata nilai dari seluruh penilai serta menyalin deskripsi rapor otomatis.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportWaliKelasCSV('${kls}')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition">
+                                Ekspor CSV (Excel)
+                            </button>
+                            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-xs transition">
+                                Cetak Rekap
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        ${['X', 'XI', 'XII'].map(c => {
+                            const info = WALI_KELAS_MAP[c];
+                            const active = kls === c;
+                            const countS = appState.db.siswa.filter(s => s.kelas === c).length;
+                            return `
+                            <button onclick="appState.selectedWaliKelas='${c}'; appState.waliSearch=''; renderApp()"
+                                class="text-left p-4 rounded-2xl border-2 transition ${active
+                                    ? 'border-brand-600 bg-brand-50/70 shadow-sm'
+                                    : 'border-slate-200 bg-white hover:border-slate-300'}">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${active ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-700'}">Kelas ${c}</span>
+                                    <span class="text-xs font-semibold text-slate-500">${countS} Siswa</span>
+                                </div>
+                                <p class="text-sm font-extrabold text-slate-900 mt-1.5">${info.nama}</p>
+                                <p class="text-[11px] text-slate-500 truncate mt-0.5">${info.temaProduk}</p>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Header Info Wali Kelas Aktif + KPI -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 p-1 shrink-0 flex items-center justify-center">
+                                <img src="${SCHOOL_LOGO_URL}"
+                                     alt="Logo SMAIT Al Ishlah Gorontalo"
+                                     onerror="this.onerror=null;this.src='${SCHOOL_LOGO_FALLBACK}';"
+                                     class="w-full h-full object-contain rounded-lg">
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-brand-700">Rekap Nilai Kokurikuler — Kelas ${kls}</p>
+                                <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Wali Kelas: ${waliInfo.nama}</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">${waliInfo.temaProduk}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                                <p class="text-[11px] text-slate-500">Siswa</p>
+                                <p class="text-lg font-extrabold text-slate-900">${allSiswaKelas.length}</p>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <p class="text-[11px] text-emerald-700">Dinilai</p>
+                                <p class="text-lg font-extrabold text-emerald-800">${dinilaiList.length}</p>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200">
+                                <p class="text-[11px] text-blue-700">Rata-rata</p>
+                                <p class="text-lg font-extrabold text-blue-800">${avgKelas}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pencarian Nama -->
+                    <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                        <input type="text" value="${escapeHtml(appState.waliSearch)}" oninput="appState.waliSearch=this.value; renderApp()"
+                            placeholder="Cari nama siswa kelas ${kls}..."
+                            class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none">
+                        <p class="text-xs text-slate-500">Klik tombol <strong>Salin Deskripsi</strong> untuk menempel langsung ke aplikasi rapor.</p>
+                    </div>
+                </div>
+
+                <!-- Daftar Siswa & Deskripsi Otomatis -->
+                ${siswaKelas.length === 0 ? `
+                    <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
+                        <p class="text-sm font-bold text-slate-700">Belum ada data siswa di Kelas ${kls}.</p>
+                        <p class="text-xs text-slate-500 mt-1">Silakan hubungi Admin untuk menginput daftar siswa Kelas ${kls}.</p>
+                    </div>
+                ` : `
+                    <div class="space-y-4">
+                        ${siswaKelas.map((s, idx) => {
+                            const stats = computeStudentStats(s.id);
+                            const kelompok = appState.db.kelompok.find(k => k.id === s.kelompokId);
+                            const autoText = generateAutoDeskripsi(s, stats);
+                            const finalText = appState.db.customDeskripsi[s.id] !== undefined ? appState.db.customDeskripsi[s.id] : autoText;
+                            const isEdited = appState.db.customDeskripsi[s.id] !== undefined;
+
+                            return `
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs print-break">
+                                <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                                    <!-- Identitas & Rincian Skor -->
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center flex-wrap gap-2">
+                                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                                            <h4 class="text-base font-extrabold text-slate-900">${escapeHtml(s.nama)}</h4>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stats.badgeClass}">
+                                                ${stats.count > 0 ? `${stats.rataRata.toFixed(2)} • ${stats.predikat}` : 'Belum Dinilai'}
+                                            </span>
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-500">
+                                            <span>${kelompok ? (s.kelas === 'XII' ? `Mentor di Kelas ${kelompok.kelas} - ${escapeHtml(kelompok.namaKelompok)}` : `${escapeHtml(kelompok.namaKelompok)} (${s.peran})`) : 'Belum masuk kelompok'}</span>
+                                            <span>•</span>
+                                            <span>Penilai: <strong class="text-slate-700">${stats.count}</strong> (Guru: ${stats.guruCount}, Bid. Pendidikan: ${stats.yayasanCount})</span>
+                                        </div>
+
+                                        <!-- 5 Mini Bar Dimensi -->
+                                        <div class="grid grid-cols-5 gap-1.5 mt-3 max-w-xl">
+                                            ${[
+                                                { k: 'd1', lbl: 'Kritis', val: stats.d1 },
+                                                { k: 'd2', lbl: 'Kreatif', val: stats.d2 },
+                                                { k: 'd3', lbl: 'Amanah', val: stats.d3 },
+                                                { k: 'd4', lbl: 'Kolab', val: stats.d4 },
+                                                { k: 'd5', lbl: 'Komun', val: stats.d5 }
+                                            ].map(d => `
+                                                <div class="bg-slate-50 rounded-xl p-2 text-center border border-slate-100">
+                                                    <p class="text-[10px] font-semibold text-slate-500 truncate">${d.lbl}</p>
+                                                    <p class="text-sm font-extrabold ${d.val >= 3.5 ? 'text-emerald-700' : d.val >= 2.75 ? 'text-blue-700' : d.val > 0 ? 'text-amber-700' : 'text-slate-400'}">
+                                                        ${stats.count > 0 ? d.val.toFixed(2) : '-'}
+                                                    </p>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+
+                                    <!-- Kolom Deskripsi Otomatis Siap Salin -->
+                                    <div class="lg:w-[48%] flex flex-col gap-2">
+                                        <div class="flex items-center justify-between">
+                                            <label class="text-xs font-bold text-slate-700">Deskripsi Rapor Kokurikuler ${isEdited ? '<span class="text-amber-600">(Diedit Manual)</span>' : '(Otomatis)'}</label>
+                                            <div class="flex items-center gap-1.5 no-print">
+                                                ${isEdited ? `<button onclick="resetCustomDeskripsi('${s.id}')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline">Reset Otomatis</button>` : ''}
+                                                ${stats.count > 0 ? `<button onclick="showDetailPenilaiModal('${s.id}')" class="text-[11px] font-semibold text-blue-600 hover:underline">Rincian Penilai</button>` : ''}
+                                            </div>
+                                        </div>
+                                        <textarea id="desc_${s.id}" rows="3"
+                                            onchange="saveCustomDeskripsi('${s.id}', this.value)"
+                                            class="w-full p-3 rounded-xl bg-brand-50/40 border border-brand-200/80 text-xs sm:text-sm text-slate-800 leading-relaxed focus:bg-white focus:border-brand-600 outline-none">${escapeHtml(finalText)}</textarea>
+                                        <div class="flex items-center justify-end gap-2 no-print">
+                                            <button onclick="copyStudentDeskripsi('${s.id}')" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow-xs transition inline-flex items-center gap-1.5">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                                                Salin Deskripsi
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `}
+            </div>`;
+        }
+
+        /* ===================================================================
+           9. VIEW 4: PANEL ADMIN (LOGIN + KELOLA SISWA/KELOMPOK + REKAP + GAS)
+           =================================================================== */
+
+        function renderAdminView() {
+            if (!appState.adminLoggedIn) {
+                return `
+                <div class="max-w-md mx-auto fade-in">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8">
+                        <div class="text-center mb-6">
+                            <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 p-1.5 shadow-sm flex items-center justify-center mx-auto mb-3">
+                                <img src="${SCHOOL_LOGO_URL}"
+                                     alt="Logo SMAIT Al Ishlah Gorontalo"
+                                     onerror="this.onerror=null;this.src='${SCHOOL_LOGO_FALLBACK}';"
+                                     class="w-full h-full object-contain rounded-xl">
+                            </div>
+                            <h2 class="text-xl font-extrabold text-slate-900">Login Admin Kokurikuler</h2>
+                            <p class="text-xs text-slate-500 mt-1">Masuk untuk mengelola siswa Kelas X & XII, kelompok, dan integrasi Google Apps Script.</p>
+                        </div>
+
+                        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+                                <input type="text" id="adminUser" required autocomplete="username" placeholder="admin"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                                <input type="password" id="adminPass" required autocomplete="current-password" placeholder="••••••"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm">
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+                                Masuk Panel Admin
+                            </button>
+                        </form>
+                    </div>
+                </div>`;
+            }
+
+            return `
+            <div class="fade-in space-y-6">
+                <!-- Header Admin + Tabs -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Panel Administrator Gelar Karya</h2>
+                        <p class="text-xs text-slate-500">Kelola data Kelas X, XI, Mentor Kelas XII, pantau nilai masuk, dan hubungkan Google Apps Script.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                            <button onclick="appState.adminTab='kelola'; renderApp()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${appState.adminTab === 'kelola' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">Kelompok & Siswa</button>
+                            <button onclick="appState.adminTab='rekap'; renderApp()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${appState.adminTab === 'rekap' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">Monitoring Nilai (${appState.db.penilaian.length})</button>
+                            <button onclick="appState.adminTab='database'; renderApp()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${appState.adminTab === 'database' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">Database GAS & GitHub</button>
+                        </div>
+                        <button onclick="appState.adminLoggedIn=false; renderApp()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-bold">Keluar</button>
+                    </div>
+                </div>
+
+                ${appState.adminTab === 'kelola' ? renderAdminKelolaTab() : ''}
+                ${appState.adminTab === 'rekap' ? renderAdminRekapTab() : ''}
+                ${appState.adminTab === 'database' ? renderAdminDatabaseTab() : ''}
+            </div>`;
+        }
+
+        function renderAdminKelolaTab() {
+            const kls = appState.adminFilterKelas;
+            const kelompokKelas = appState.db.kelompok.filter(k => k.kelas === kls);
+            const siswaKelas = appState.db.siswa.filter(s => s.kelas === kls);
+
+            return `
+            <div class="space-y-5">
+                <!-- Filter Kelas Admin -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="inline-flex bg-slate-200/70 p-1 rounded-xl self-start">
+                        ${['X', 'XI', 'XII'].map(c => {
+                            const jml = appState.db.siswa.filter(s => s.kelas === c).length;
+                            return `
+                            <button onclick="appState.adminFilterKelas='${c}'; renderApp()"
+                                class="px-4 py-2 rounded-lg text-xs font-bold transition ${kls === c ? 'bg-white text-brand-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                                Kelas ${c} (${jml})
+                            </button>`;
+                        }).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        ${kls !== 'XII' ? `
+                            <button onclick="openAddKelompokModal('${kls}')" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow-xs">
+                                + Tambah Kelompok ${kls}
+                            </button>
+                        ` : ''}
+                        <button onclick="openAddSiswaModal('${kls}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs">
+                            + Tambah ${kls === 'XII' ? 'Mentor Kelas XII' : 'Siswa Kelas ' + kls}
+                        </button>
+                        <button onclick="openBulkAddSiswaModal('${kls}')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-xs">
+                            Input Massal (Tempel Daftar)
+                        </button>
+                    </div>
+                </div>
+
+                ${kls === 'XII' ? `
+                    <!-- Tampilan Khusus Kelas XII (Dilebur sebagai Mentor ke Kelompok X / XI) -->
+                    <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 text-xs text-purple-900">
+                        <strong>Catatan Peran Kelas XII:</strong> Siswa Kelas XII dilebur ke dalam kelompok Kelas X atau Kelas XI sebagai <strong>Mentor</strong> (Tim Mutu & Keamanan). Ketika Penilai menilai sebuah kelompok, Mentor Kelas XII pada kelompok tersebut akan ikut dinilai secara otomatis dan nilainya masuk ke rekap Wali Kelas XII (<strong>Mardia Kai</strong>).
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                                        <th class="py-3 px-4">No</th>
+                                        <th class="py-3 px-4">Nama Mentor (Kelas XII)</th>
+                                        <th class="py-3 px-4">Ditempatkan di Kelompok</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${siswaKelas.length === 0 ? `
+                                        <tr><td colspan="4" class="py-10 text-center text-slate-400 text-xs">Belum ada siswa Kelas XII. Klik "+ Tambah Mentor Kelas XII" atau "Input Massal".</td></tr>
+                                    ` : siswaKelas.map((s, i) => {
+                                        const grp = appState.db.kelompok.find(g => g.id === s.kelompokId);
+                                        return `
+                                        <tr class="hover:bg-slate-50/70">
+                                            <td class="py-3 px-4 text-xs text-slate-500">${i + 1}</td>
+                                            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(s.nama)}</td>
+                                            <td class="py-3 px-4">
+                                                <select onchange="assignMentorGroup('${s.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                                                    <option value="">-- Pilih Kelompok Binaan (X / XI) --</option>
+                                                    ${appState.db.kelompok.map(g => `
+                                                        <option value="${g.id}" ${s.kelompokId === g.id ? 'selected' : ''}>Kelas ${g.kelas} - ${escapeHtml(g.namaKelompok)}</option>
+                                                    `).join('')}
+                                                </select>
+                                            </td>
+                                            <td class="py-3 px-4 text-right whitespace-nowrap">
+                                                <button onclick="openEditSiswaModal('${s.id}')" class="text-xs font-semibold text-blue-600 hover:underline mr-3">Edit</button>
+                                                <button onclick="confirmDeleteSiswa('${s.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>
+                                            </td>
+                                        </tr>`;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ` : `
+                    <!-- Tampilan Kelompok Kelas X atau XI -->
+                    ${kelompokKelas.length === 0 ? `
+                        <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
+                            <p class="text-sm font-bold text-slate-700">Belum ada Kelompok di Kelas ${kls}.</p>
+                            <p class="text-xs text-slate-500 mt-1 mb-4">Buat kelompok terlebih dahulu (misal: Kelompok 1, Kelompok 2, dst.), lalu tambahkan anggotanya.</p>
+                            <button onclick="openAddKelompokModal('${kls}')" class="px-4 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-bold">+ Buat Kelompok Pertama Kelas ${kls}</button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${kelompokKelas.map(k => {
+                                const anggota = appState.db.siswa.filter(s => s.kelompokId === k.id && s.kelas !== 'XII');
+                                const mentors = appState.db.siswa.filter(s => s.kelompokId === k.id && s.kelas === 'XII');
+                                return `
+                                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-4">
+                                    <div>
+                                        <div class="flex items-start justify-between gap-2 mb-1">
+                                            <div>
+                                                <h3 class="text-base font-extrabold text-slate-900">Kelas ${k.kelas} — ${escapeHtml(k.namaKelompok)}</h3>
+                                                <p class="text-xs text-slate-500">${escapeHtml(k.judulProduk || '-')}</p>
+                                            </div>
+                                            <div class="flex items-center gap-2 shrink-0">
+                                                <button onclick="openEditKelompokModal('${k.id}')" class="text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                                                <button onclick="confirmDeleteKelompok('${k.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-3 divide-y divide-slate-100 border-t border-slate-100">
+                                            ${anggota.length === 0 ? `<p class="py-3 text-xs text-slate-400 italic">Belum ada anggota.</p>` : anggota.map((a, idx) => `
+                                                <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                                                    <div class="flex items-center gap-2 min-w-0">
+                                                        <span class="text-slate-400 w-4">${idx + 1}.</span>
+                                                        <span class="font-semibold text-slate-800 truncate">${escapeHtml(a.nama)}</span>
+                                                        ${a.peran === 'Ketua' ? '<span class="px-1.5 py-0.5 rounded bg-brand-100 text-brand-800 text-[10px] font-bold">Ketua</span>' : ''}
+                                                    </div>
+                                                    <div class="flex items-center gap-2 shrink-0">
+                                                        <button onclick="openEditSiswaModal('${a.id}')" class="text-blue-600 hover:underline">Edit</button>
+                                                        <button onclick="confirmDeleteSiswa('${a.id}')" class="text-rose-600 hover:underline">Hapus</button>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+
+                                        ${mentors.length > 0 ? `
+                                            <div class="mt-3 pt-2.5 border-t border-purple-100">
+                                                <p class="text-[11px] font-bold text-purple-700 mb-1">Mentor Kelas XII:</p>
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    ${mentors.map(mt => `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-xs font-semibold">${escapeHtml(mt.nama)}</span>`).join('')}
+                                                </div>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+
+                                    <button onclick="openAddSiswaModal('${k.kelas}', '${k.id}')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                                        + Tambah Anggota ke ${escapeHtml(k.namaKelompok)}
+                                    </button>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    `}
+                `}
+            </div>`;
+        }
+
+        function renderAdminRekapTab() {
+            const logs = [...appState.db.penilaian].reverse();
+            return `
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Log Penilaian Masuk (${logs.length} Entri)</h3>
+                        <p class="text-xs text-slate-500">Setiap baris adalah nilai dari satu penilai untuk satu siswa. Semua entri otomatis dirata-rata di Frontend Wali Kelas.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="seedSamplePenilaian()" class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100">
+                            Isi Data Simulasi (Demo)
+                        </button>
+                        ${logs.length > 0 ? `<button onclick="confirmClearAllPenilaian()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-100">Reset Semua Nilai</button>` : ''}
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                                <th class="py-3 px-4">Waktu</th>
+                                <th class="py-3 px-4">Penilai</th>
+                                <th class="py-3 px-4">Siswa</th>
+                                <th class="py-3 px-4 text-center">D1–D5</th>
+                                <th class="py-3 px-4 text-center">Rata-rata</th>
+                                <th class="py-3 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs">
+                            ${logs.length === 0 ? `
+                                <tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada penilaian yang masuk.</td></tr>
+                            ` : logs.map(p => `
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${formatDateShort(p.timestamp)}</td>
+                                    <td class="py-3 px-4">
+                                        <p class="font-bold text-slate-800">${escapeHtml(p.penilaiNama)}</p>
+                                        <span class="text-[10px] font-semibold ${p.penilaiPeran === 'Bidang Pendidikan' ? 'text-amber-700' : 'text-brand-700'}">${escapeHtml(p.penilaiPeran)}</span>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <p class="font-bold text-slate-800">${escapeHtml(p.siswaNama)}</p>
+                                        <span class="text-[10px] text-slate-500">Kelas ${p.siswaKelas}</span>
+                                    </td>
+                                    <td class="py-3 px-4 text-center font-mono text-slate-600">${p.d1}, ${p.d2}, ${p.d3}, ${p.d4}, ${p.d5}</td>
+                                    <td class="py-3 px-4 text-center font-extrabold text-brand-800">${Number(p.rataRata).toFixed(2)}</td>
+                                    <td class="py-3 px-4 text-right">
+                                        <button onclick="deletePenilaianEntry('${p.id}')" class="text-rose-600 font-semibold hover:underline">Hapus</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>`;
+        }
+
+        function renderAdminDatabaseTab() {
+            const baseUrl = window.location.href.split('?')[0];
+            const penilaiUrl = `${baseUrl}?role=penilai&lock=1`;
+            const waliUrl = `${baseUrl}?role=walikelas&lock=1`;
+            const gasCode = getGoogleAppsScriptCode();
+
+            return `
+            <div class="space-y-6">
+                <!-- 1. Pengaturan URL Google Apps Script -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">1. Koneksi Database Google Apps Script (Google Sheets)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Tempelkan URL Web App dari Google Apps Script yang sudah di-deploy (akses: <em>Anyone / Siapa saja</em>).</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="url" id="gasUrlInput" value="${escapeHtml(appState.gasUrl)}"
+                            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 outline-none">
+                        <button onclick="handleSaveAndTestGas()" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow-xs shrink-0">
+                            Simpan & Uji Koneksi
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                        <button onclick="pushAllLocalToCloud()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                            Kirim Data Kelompok & Siswa Lokal ke Google Sheets
+                        </button>
+                        <button onclick="syncFromCloud(true)" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold">
+                            Tarik Data Terbaru dari Google Sheets
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Tautan 2 Frontend untuk GitHub Pages -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">2. Tautan Akses 2 Frontend (GitHub Pages)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Setelah file <code>index.html</code> diunggah ke GitHub Pages (dengan URL GAS diisi pada konstanta <code>DEFAULT_GAS_WEB_APP_URL</code> di bagian atas file), bagikan dua tautan terpisah berikut:</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-xl bg-brand-50 border border-brand-200">
+                            <p class="text-xs font-bold text-brand-900 mb-1">Link Frontend Penilai (Guru & Bidang Pendidikan)</p>
+                            <code class="block text-[11px] bg-white p-2 rounded-lg border border-brand-200 break-all text-slate-700 mb-2">https://USERNAME.github.io/REPO/?role=penilai&amp;lock=1</code>
+                            <button onclick="copyTextToClipboard('${escapeJs(penilaiUrl)}', 'Tautan Frontend Penilai disalin!')" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold">Salin Link Aktif</button>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+                            <p class="text-xs font-bold text-blue-900 mb-1">Link Frontend Wali Kelas (Deskripsi Rapor)</p>
+                            <code class="block text-[11px] bg-white p-2 rounded-lg border border-blue-200 break-all text-slate-700 mb-2">https://USERNAME.github.io/REPO/?role=walikelas&amp;lock=1</code>
+                            <button onclick="copyTextToClipboard('${escapeJs(waliUrl)}', 'Tautan Frontend Wali Kelas disalin!')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Salin Link Aktif</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Kode Google Apps Script (Code.gs) Siap Salin -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">3. Kode Backend Google Apps Script (Code.gs)</h3>
+                            <p class="text-xs text-slate-500">Buat Google Spreadsheet baru → <strong>Ekstensi → Apps Script</strong> → tempel kode di bawah → <strong>Deploy → Web App</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</p>
+                        </div>
+                        <button onclick="copyGasScript()" class="self-start sm:self-center px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+                            Salin Kode Code.gs
+                        </button>
+                    </div>
+                    <pre id="gasCodePreview" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-[11px] overflow-x-auto max-h-80 leading-relaxed font-mono">${escapeHtml(gasCode)}</pre>
+                </div>
+            </div>`;
+        }
+
+        /* ===================================================================
+           10. EVENT HANDLERS: PENILAI, WALI KELAS, DAN ADMIN
+           =================================================================== */
+
+        function handleEvaluatorLogin(e) {
+            e.preventDefault();
+            const nama = document.getElementById('evalNamaInput').value.trim();
+            const peranEl = document.querySelector('input[name="evalPeran"]:checked');
+            if (!nama || !peranEl) return;
+
+            appState.evaluator = { nama, peran: peranEl.value };
+            sessionStorage.setItem(EVALUATOR_KEY, JSON.stringify(appState.evaluator));
+            showToast(`Selamat datang, ${nama} (${peranEl.value})`, 'success');
+            renderApp();
+        }
+
+        function logoutEvaluator() {
+            appState.evaluator = { nama: '', peran: '' };
+            appState.selectedKelompokId = null;
+            sessionStorage.removeItem(EVALUATOR_KEY);
+            renderApp();
+        }
+
+        function openKelompokScoring(kelompokId) {
+            appState.selectedKelompokId = kelompokId;
+            appState.formCustomPerStudent = false;
+            appState.formGroupScores = { d1: 0, d2: 0, d3: 0, d4: 0, d5: 0 };
+            appState.formGroupNote = '';
+            appState.formStudentScores = {};
+
+            // Jika penilai sudah pernah menilai kelompok ini, muat nilai sebelumnya agar mudah diperbarui
+            const members = appState.db.siswa.filter(s => s.kelompokId === kelompokId);
+            const existing = members.map(m =>
+                appState.db.penilaian.find(p =>
+                    p.siswaId === m.id &&
+                    p.penilaiNama.toLowerCase() === appState.evaluator.nama.toLowerCase() &&
+                    p.penilaiPeran === appState.evaluator.peran
+                )
+            ).filter(Boolean);
+
+            if (existing.length > 0) {
+                const first = existing[0];
+                appState.formGroupScores = { d1: first.d1, d2: first.d2, d3: first.d3, d4: first.d4, d5: first.d5 };
+                appState.formGroupNote = first.catatan || '';
+                existing.forEach(ex => {
+                    appState.formStudentScores[ex.siswaId] = { d1: ex.d1, d2: ex.d2, d3: ex.d3, d4: ex.d4, d5: ex.d5 };
+                });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderApp();
+        }
+
+        function setGroupScore(key, val) {
+            appState.formGroupScores[key] = val;
+            // Sinkronkan juga ke formStudentScores jika mode kustom belum diaktifkan
+            if (!appState.formCustomPerStudent) {
+                const members = appState.db.siswa.filter(s => s.kelompokId === appState.selectedKelompokId);
+                members.forEach(m => {
+                    appState.formStudentScores[m.id] = { ...appState.formGroupScores };
+                });
+            }
+            renderApp();
+        }
+
+        function toggleCustomPerStudent() {
+            appState.formCustomPerStudent = !appState.formCustomPerStudent;
+            if (appState.formCustomPerStudent) {
+                const members = appState.db.siswa.filter(s => s.kelompokId === appState.selectedKelompokId);
+                members.forEach(m => {
+                    if (!appState.formStudentScores[m.id] || !appState.formStudentScores[m.id].d1) {
+                        appState.formStudentScores[m.id] = { ...appState.formGroupScores };
+                    }
+                });
+            }
+            renderApp();
+        }
+
+        function setStudentScore(siswaId, key, val) {
+            if (!appState.formStudentScores[siswaId]) {
+                appState.formStudentScores[siswaId] = { ...appState.formGroupScores };
+            }
+            appState.formStudentScores[siswaId][key] = val;
+            renderApp();
+        }
+
+        async function submitPenilaianKelompok() {
+            const kelompokId = appState.selectedKelompokId;
+            const members = appState.db.siswa.filter(s => s.kelompokId === kelompokId);
+            if (members.length === 0) {
+                showToast('Kelompok ini belum memiliki anggota untuk dinilai.', 'error');
+                return;
+            }
+
+            // Validasi semua aspek sudah dipilih (1-4)
+            const entriesToSave = [];
+            const nowIso = new Date().toISOString();
+
+            for (const m of members) {
+                const sc = appState.formCustomPerStudent
+                    ? (appState.formStudentScores[m.id] || appState.formGroupScores)
+                    : appState.formGroupScores;
+
+                if (!sc.d1 || !sc.d2 || !sc.d3 || !sc.d4 || !sc.d5) {
+                    showToast(`Mohon lengkapi seluruh 5 aspek penilaian (skala 4–1) terlebih dahulu.`, 'error');
+                    return;
+                }
+
+                const avg = +((sc.d1 + sc.d2 + sc.d3 + sc.d4 + sc.d5) / 5).toFixed(2);
+                entriesToSave.push({
+                    id: `eval_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    timestamp: nowIso,
+                    penilaiNama: appState.evaluator.nama,
+                    penilaiPeran: appState.evaluator.peran,
+                    siswaId: m.id,
+                    siswaNama: m.nama,
+                    siswaKelas: m.kelas,
+                    kelompokId: kelompokId,
+                    d1: sc.d1,
+                    d2: sc.d2,
+                    d3: sc.d3,
+                    d4: sc.d4,
+                    d5: sc.d5,
+                    rataRata: avg,
+                    catatan: appState.formGroupNote.trim()
+                });
+            }
+
+            // Hapus entri lama dari penilai yang sama pada siswa yang sama (update/upsert)
+            appState.db.penilaian = appState.db.penilaian.filter(p => !(
+                members.some(m => m.id === p.siswaId) &&
+                p.penilaiNama.toLowerCase() === appState.evaluator.nama.toLowerCase() &&
+                p.penilaiPeran === appState.evaluator.peran
+            ));
+
+            appState.db.penilaian.push(...entriesToSave);
+            saveLocalDb();
+
+            // Kirim ke Google Apps Script jika aktif
+            if (appState.gasUrl) {
+                const res = await postToGas({
+                    action: 'savePenilaianBatch',
+                    penilaiNama: appState.evaluator.nama,
+                    penilaiPeran: appState.evaluator.peran,
+                    entries: entriesToSave
+                }, 'Menyimpan nilai ke Google Sheets...');
+
+                if (!res.ok) {
+                    showToast('Nilai tersimpan di perangkat, namun gagal terkirim ke Google Sheets. Coba sinkron ulang.', 'error');
+                } else {
+                    showToast(`Berhasil menyimpan penilaian untuk ${members.length} siswa ke Google Sheets!`, 'success');
+                }
+            } else {
+                showToast(`Berhasil menyimpan penilaian untuk ${members.length} siswa!`, 'success');
+            }
+
+            appState.selectedKelompokId = null;
+            renderApp();
+        }
+
+        /* --- Handlers Wali Kelas --- */
+
+        function saveCustomDeskripsi(siswaId, text) {
+            appState.db.customDeskripsi[siswaId] = text;
+            saveLocalDb();
+        }
+
+        function resetCustomDeskripsi(siswaId) {
+            delete appState.db.customDeskripsi[siswaId];
+            saveLocalDb();
+            renderApp();
+            showToast('Deskripsi dikembalikan ke teks otomatis.', 'info');
+        }
+
+        function copyStudentDeskripsi(siswaId) {
+            const el = document.getElementById(`desc_${siswaId}`);
+            if (!el) return;
+            copyTextToClipboard(el.value, 'Deskripsi rapor berhasil disalin! Siap ditempel ke rapor.');
+        }
+
+        function showDetailPenilaiModal(siswaId) {
+            const siswa = appState.db.siswa.find(s => s.id === siswaId);
+            const stats = computeStudentStats(siswaId);
+            if (!siswa) return;
+
+            const bodyHtml = `
+                <div class="space-y-3">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <p class="font-bold text-slate-900">${escapeHtml(siswa.nama)} (Kelas ${siswa.kelas})</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Rata-rata Akhir: <strong class="text-brand-700">${stats.rataRata.toFixed(2)} (${stats.predikat})</strong> dari ${stats.count} penilai</p>
+                    </div>
+                    <div class="space-y-2 max-h-72 overflow-y-auto">
+                        ${stats.records.map(r => `
+                            <div class="p-3 rounded-xl border border-slate-200 text-xs">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-slate-900">${escapeHtml(r.penilaiNama)}</span>
+                                    <span class="px-2 py-0.5 rounded-full font-bold ${r.penilaiPeran === 'Bidang Pendidikan' ? 'bg-amber-100 text-amber-800' : 'bg-brand-100 text-brand-800'}">${escapeHtml(r.penilaiPeran)}</span>
+                                </div>
+                                <p class="text-slate-600 mt-1.5 font-mono">D1:${r.d1} | D2:${r.d2} | D3:${r.d3} | D4:${r.d4} | D5:${r.d5} → <strong>Avg: ${Number(r.rataRata).toFixed(2)}</strong></p>
+                                ${r.catatan ? `<p class="mt-1.5 text-slate-500 italic">"${escapeHtml(r.catatan)}"</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+            openModal('Rincian Penilai per Siswa', bodyHtml, `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Tutup</button>`);
+        }
+
+        function exportWaliKelasCSV(kelas) {
+            const siswaList = appState.db.siswa.filter(s => s.kelas === kelas);
+            if (siswaList.length === 0) {
+                showToast('Tidak ada data siswa untuk diekspor.', 'error');
+                return;
+            }
+            const headers = ['No', 'Nama Siswa', 'Kelas', 'Kelompok/Peran', 'Jumlah Penilai', 'D1 Kritis', 'D2 Kreatif', 'D3 Amanah', 'D4 Kolaborasi', 'D5 Komunikasi', 'Rata-Rata', 'Predikat', 'Deskripsi Rapor Kokurikuler'];
+            const rows = siswaList.map((s, idx) => {
+                const st = computeStudentStats(s.id);
+                const k = appState.db.kelompok.find(g => g.id === s.kelompokId);
+                const grpLabel = k ? (s.kelas === 'XII' ? `Mentor Kls ${k.kelas} ${k.namaKelompok}` : `${k.namaKelompok} (${s.peran})`) : '-';
+                const desc = appState.db.customDeskripsi[s.id] !== undefined ? appState.db.customDeskripsi[s.id] : generateAutoDeskripsi(s, st);
+                return [
+                    idx + 1,
+                    s.nama,
+                    s.kelas,
+                    grpLabel,
+                    st.count,
+                    st.d1 || '-',
+                    st.d2 || '-',
+                    st.d3 || '-',
+                    st.d4 || '-',
+                    st.d5 || '-',
+                    st.rataRata || '-',
+                    st.predikat,
+                    desc
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_Kokurikuler_Kelas_${kelas}_SMAIT_Al_Ishlah.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Rekap Kelas ${kelas} berhasil diunduh (CSV).`, 'success');
+        }
+
+        /* --- Handlers Admin --- */
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('adminUser').value.trim();
+            const p = document.getElementById('adminPass').value;
+            if (u === 'admin' && p === '123456') {
+                appState.adminLoggedIn = true;
+                showToast('Login Admin berhasil!', 'success');
+                renderApp();
+            } else {
+                showToast('Username atau password salah! (Gunakan admin / 123456)', 'error');
+            }
+        }
+
+        function openAddKelompokModal(kelas) {
+            const nextNum = appState.db.kelompok.filter(k => k.kelas === kelas).length + 1;
+            const defaultProd = WALI_KELAS_MAP[kelas]?.temaProduk || 'Dashboard Berbasis AI';
+            const body = `
+                <form id="addKelompokForm" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kelompok (Kelas ${kelas})</label>
+                        <input type="text" id="inpNamaKelompok" required value="Kelompok ${nextNum}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul / Nama Dashboard</label>
+                        <input type="text" id="inpJudulProduk" value="${escapeHtml(defaultProd)} - Tim ${nextNum}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </form>`;
+            const footer = `
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">Batal</button>
+                <button onclick="saveNewKelompok('${kelas}')" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">Simpan Kelompok</button>`;
+            openModal(`Tambah Kelompok Kelas ${kelas}`, body, footer);
+        }
+
+        async function saveNewKelompok(kelas) {
+            const nama = document.getElementById('inpNamaKelompok').value.trim();
+            const judul = document.getElementById('inpJudulProduk').value.trim();
+            if (!nama) return showToast('Nama kelompok wajib diisi.', 'error');
+
+            const newGrp = {
+                id: `grp_${kelas.toLowerCase()}_${Date.now()}`,
+                kelas,
+                namaKelompok: nama,
+                judulProduk: judul,
+                linkDemo: ''
+            };
+            appState.db.kelompok.push(newGrp);
+            saveLocalDb();
+            closeModal();
+            if (appState.gasUrl) await postToGas({ action: 'syncMaster', kelompok: appState.db.kelompok, siswa: appState.db.siswa });
+            renderApp();
+            showToast(`${nama} (Kelas ${kelas}) berhasil ditambahkan.`, 'success');
+        }
+
+        function openEditKelompokModal(kelompokId) {
+            const k = appState.db.kelompok.find(g => g.id === kelompokId);
+            if (!k) return;
+            const body = `
+                <div class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kelompok</label>
+                        <input type="text" id="editNamaKelompok" value="${escapeHtml(k.namaKelompok)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Produk Dashboard</label>
+                        <input type="text" id="editJudulProduk" value="${escapeHtml(k.judulProduk || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>`;
+            const footer = `
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">Batal</button>
+                <button onclick="saveEditKelompok('${kelompokId}')" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">Simpan Perubahan</button>`;
+            openModal('Edit Kelompok', body, footer);
+        }
+
+        async function saveEditKelompok(kelompokId) {
+            const k = appState.db.kelompok.find(g => g.id === kelompokId);
+            if (!k) return;
+            k.namaKelompok = document.getElementById('editNamaKelompok').value.trim() || k.namaKelompok;
+            k.judulProduk = document.getElementById('editJudulProduk').value.trim();
+            saveLocalDb();
+            closeModal();
+            if (appState.gasUrl) await postToGas({ action: 'syncMaster', kelompok: appState.db.kelompok, siswa: appState.db.siswa });
+            renderApp();
+            showToast('Perubahan kelompok disimpan.', 'success');
+        }
+
+        function confirmDeleteKelompok(kelompokId) {
+            const k = appState.db.kelompok.find(g => g.id === kelompokId);
+            if (!k) return;
+            openModal('Hapus Kelompok?',
+                `<p>Yakin ingin menghapus <strong>Kelas ${k.kelas} - ${escapeHtml(k.namaKelompok)}</strong>? Anggota di dalamnya akan dilepas dari kelompok ini.</p>`,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+                 <button onclick="executeDeleteKelompok('${kelompokId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Hapus</button>`
+            );
+        }
+
+        async function executeDeleteKelompok(kelompokId) {
+            appState.db.kelompok = appState.db.kelompok.filter(k => k.id !== kelompokId);
+            appState.db.siswa.forEach(s => { if (s.kelompokId === kelompokId) s.kelompokId = ''; });
+            saveLocalDb();
+            closeModal();
+            if (appState.gasUrl) await postToGas({ action: 'syncMaster', kelompok: appState.db.kelompok, siswa: appState.db.siswa });
+            renderApp();
+            showToast('Kelompok dihapus.', 'info');
+        }
+
+        function openAddSiswaModal(kelas, preselectGroupId = '') {
+            const targetGroups = kelas === 'XII'
+                ? appState.db.kelompok
+                : appState.db.kelompok.filter(k => k.kelas === kelas);
+
+            const body = `
+                <div class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa (Kelas ${kelas})</label>
+                        <input type="text" id="inpNamaSiswa" placeholder="Masukkan nama lengkap..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">${kelas === 'XII' ? 'Dilebur sebagai Mentor di Kelompok' : 'Kelompok'}</label>
+                        <select id="inpKelompokSiswa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="">-- Pilih Kelompok --</option>
+                            ${targetGroups.map(g => `<option value="${g.id}" ${g.id === preselectGroupId ? 'selected' : ''}>Kelas ${g.kelas} - ${escapeHtml(g.namaKelompok)}</option>`).join('')}
+                        </select>
+                    </div>
+                    ${kelas !== 'XII' ? `
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Peran dalam Kelompok</label>
+                            <select id="inpPeranSiswa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                <option value="Anggota">Anggota</option>
+                                <option value="Ketua">Ketua Kelompok</option>
+                            </select>
+                        </div>
+                    ` : ''}
+                </div>`;
+            const footer = `
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+                <button onclick="saveNewSiswa('${kelas}')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Simpan Siswa</button>`;
+            openModal(`Tambah ${kelas === 'XII' ? 'Mentor Kelas XII' : 'Siswa Kelas ' + kelas}`, body, footer);
+        }
+
+        async function saveNewSiswa(kelas) {
+            const nama = document.getElementById('inpNamaSiswa').value.trim();
+            const kelompokId = document.getElementById('inpKelompokSiswa').value;
+            const peran = kelas === 'XII' ? 'Mentor' : (document.getElementById('inpPeranSiswa')?.value || 'Anggota');
+
+            if (!nama) return showToast('Nama siswa wajib diisi.', 'error');
+
+            appState.db.siswa.push({
+                id: `s_${kelas.toLowerCase()}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+                nama,
+                kelas,
+                kelompokId,
+                peran
+            });
+            saveLocalDb();
+            closeModal();
+            if (appState.gasUrl) await postToGas({ action: 'syncMaster', kelompok: appState.db.kelompok, siswa: appState.db.siswa });
+            renderApp();
+            showToast(`${nama} berhasil ditambahkan.`, 'success');
+        }
+
+        function openBulkAddSiswaModal(kelas) {
+            const targetGroups = kelas === 'XII'
+                ? appState.db.kelompok
+                : appState.db.kelompok.filter(k => k.kelas === kelas);
+
+            const body = `
+                <div class="space-y-3.5">
+                    <p class="text-xs text-slate-600">Tempelkan daftar nama siswa <strong>satu nama per baris</strong>. ${kelas !== 'XII' ? 'Baris pertama dapat otomatis dijadikan Ketua Kelompok jika dicentang.' : 'Anda dapat memilih kelompok binaan masing-masing setelah tersimpan.'}</p>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Masukkan ke Kelompok (Opsional)</label>
+                        <select id="bulkKelompokId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="">-- Tanpa Kelompok Dulu --</option>
+                            ${targetGroups.map(g => `<option value="${g.id}">Kelas ${g.kelas} - ${escapeHtml(g.namaKelompok)}</option>`).join('')}
+                        </select>
+                    </div>
+                    ${kelas !== 'XII' ? `
+                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            <input type="checkbox" id="bulkFirstKetua" checked class="rounded border-slate-300">
+                            Jadikan baris pertama sebagai Ketua Kelompok
+                        </label>
+                    ` : ''}
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Daftar Nama (1 baris = 1 siswa)</label>
+                        <textarea id="bulkNamesText" rows="6" placeholder="Ahmad Ramadhan&#10;Budi Santoso&#10;Citra Lestari" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                    </div>
+                </div>`;
+            const footer = `
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+                <button onclick="saveBulkSiswa('${kelas}')" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">Tambahkan Semua</button>`;
+            openModal(`Input Massal Siswa Kelas ${kelas}`, body, footer);
+        }
+
+        async function saveBulkSiswa(kelas) {
+            const raw = document.getElementById('bulkNamesText').value;
+            const kelompokId = document.getElementById('bulkKelompokId').value;
+            const firstKetua = kelas !== 'XII' && document.getElementById('bulkFirstKetua')?.checked;
+
+            const names = raw.split('\n').map(l => l.replace(/^\d+[\.\)\-\s]+/, '').trim()).filter(Boolean);
+            if (names.length === 0) return showToast('Masukkan minimal satu nama siswa.', 'error');
+
+            names.forEach((nama, idx) => {
+                appState.db.siswa.push({
+                    id: `s_${kelas.toLowerCase()}_${Date.now()}_${idx}`,
+                    nama,
+                    kelas,
+                    kelompokId,
+                    peran: kelas === 'XII' ? 'Mentor' : (firstKetua && idx === 0 ? 'Ketua' : 'Anggota')
+                });
+            });
+            saveLocalDb();
+            closeModal();
+            if (appState.gasUrl) await postToGas({ action: 'syncMaster', kelompok: appState.db.kelompok, siswa: appState.db.siswa });
+            renderApp();
+            showToast(`${names.length} siswa Kelas ${kelas} berhasil ditambahkan!`, 'success');
+        }
+
+        function openEditSiswaModal(siswaId) {
+            const s = appState.db.siswa.find(x => x.id === siswaId);
+            if (!s) return;
+
+            const body = `
+                <div class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="editNamaSiswa" value="${escapeHtml(s.nama)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang Kelas</label>
+                        <select id="editKelasSiswa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="X" ${s.kelas === 'X' ? 'selected' : ''}>Kelas X</option>
+                            <option value="XI" ${s.kelas === 'XI' ? 'selected' : ''}>Kelas XI</option>
+                            <option value="XII" ${s.kelas === 'XII' ? 'selected' : ''}>Kelas XII (Mentor)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kelompok</label>
+                        <select id="editKelompokSiswa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="">-- Belum Dipilih --</option>
+                            ${appState.db.kelompok.map(g => `<option value="${g.id}" ${s.kelompokId === g.id ? 'selected' : ''}>Kelas ${g.kelas} - ${escapeHtml(g.namaKelompok)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Peran</label>
+                        <select id="editPeranSiswa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="Ketua" ${s.peran === 'Ketua' ? 'selected' : ''}>Ketua</option>
+                            <option value="Anggota" ${s.peran === 'Anggota' ? 'selected' : ''}>Anggota</option>
+                            <option value="Mentor" ${s.peran === 'Mentor' ? 'selected' : ''}>Mentor (Kelas XII)</option>
+                        </select>
+                    </div>
+                </div>`;
+            const footer = `
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+                <button onclick="saveEditSiswa('${siswaId}')" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">Simpan</button>`;
+            openModal('Edit Data Siswa', body, footer);
+        }
+
+        async function saveEditSiswa(siswaId) {
+            const s = appState.db.siswa.find(x => x.id === siswaId);
+            if (!s) return;
+            s.nama = document.getElementById('editNamaSiswa').value.trim() || s.nama;
+            s.kelas = document.getElementById('editKelasSiswa').value || s.kelas;
+            s.kelompokId = document.getElementById('editKelompokSiswa').value;
+            s.peran = s.kelas === 'XII' ? 'Mentor' : (document.getElementById('editPeranSiswa').value || 'Anggota');
+            saveLocalDb();
+            closeModal();
+            if (appState.gasUrl) await postToGas({ action: 'syncMaster', kelompok: appState.db.kelompok, siswa: appState.db.siswa });
+            renderApp();
+            showToast('Data siswa diperbarui.', 'success');
+        }
+
+        async function assignMentorGroup(siswaId, kelompokId) {
+            const s = appState.db.siswa.find(x => x.id === siswaId);
+            if (!s) return;
+            s.kelompokId = kelompokId;
+            saveLocalDb();
+            if (appState.gasUrl) await postToGas({ action: 'syncMaster', kelompok: appState.db.kelompok, siswa: appState.db.siswa });
+            showToast(`Penempatan mentor ${s.nama} diperbarui.`, 'success');
+        }
+
+        function confirmDeleteSiswa(siswaId) {
+            const s = appState.db.siswa.find(x => x.id === siswaId);
+            if (!s) return;
+            openModal('Hapus Siswa?',
+                `<p>Hapus <strong>${escapeHtml(s.nama)}</strong> dari daftar siswa?</p>`,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+                 <button onclick="executeDeleteSiswa('${siswaId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Hapus</button>`
+            );
+        }
+
+        async function executeDeleteSiswa(siswaId) {
+            appState.db.siswa = appState.db.siswa.filter(x => x.id !== siswaId);
+            saveLocalDb();
+            closeModal();
+            if (appState.gasUrl) await postToGas({ action: 'syncMaster', kelompok: appState.db.kelompok, siswa: appState.db.siswa });
+            renderApp();
+            showToast('Siswa dihapus.', 'info');
+        }
+
+        async function deletePenilaianEntry(id) {
+            appState.db.penilaian = appState.db.penilaian.filter(p => p.id !== id);
+            saveLocalDb();
+            if (appState.gasUrl) await postToGas({ action: 'deletePenilaian', id });
+            renderApp();
+            showToast('Entri nilai dihapus.', 'info');
+        }
+
+        function confirmClearAllPenilaian() {
+            openModal('Reset Semua Nilai?',
+                `<p>Semua data penilaian Gelar Karya yang sudah masuk akan dihapus. Data kelompok & siswa tetap aman.</p>`,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+                 <button onclick="executeClearAllPenilaian()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Reset Nilai</button>`
+            );
+        }
+
+        async function executeClearAllPenilaian() {
+            appState.db.penilaian = [];
+            saveLocalDb();
+            closeModal();
+            if (appState.gasUrl) await postToGas({ action: 'clearPenilaian' });
+            renderApp();
+            showToast('Seluruh data penilaian telah direset.', 'info');
+        }
+
+        function seedSamplePenilaian() {
+            const allSiswa = appState.db.siswa;
+            if (allSiswa.length === 0) return;
+
+            const sampleEvaluators = [
+                { nama: 'Ust. Rahmat Hidayat', peran: 'Guru' },
+                { nama: 'Ibu Nurhayati', peran: 'Bidang Pendidikan' }
+            ];
+            const now = new Date().toISOString();
+
+            sampleEvaluators.forEach((ev, eIdx) => {
+                allSiswa.forEach((s, sIdx) => {
+                    const d1 = ((sIdx + eIdx) % 2 === 0) ? 4 : 3;
+                    const d2 = ((sIdx + 1) % 3 === 0) ? 3 : 4;
+                    const d3 = 4;
+                    const d4 = (s.peran === 'Ketua' || s.peran === 'Mentor') ? 4 : 3;
+                    const d5 = ((sIdx + eIdx) % 3 === 0) ? 2 : 3;
+                    const avg = +((d1 + d2 + d3 + d4 + d5) / 5).toFixed(2);
+                    appState.db.penilaian.push({
+                        id: `demo_${Date.now()}_${eIdx}_${sIdx}`,
+                        timestamp: now,
+                        penilaiNama: ev.nama,
+                        penilaiPeran: ev.peran,
+                        siswaId: s.id,
+                        siswaNama: s.nama,
+                        siswaKelas: s.kelas,
+                        kelompokId: s.kelompokId,
+                        d1, d2, d3, d4, d5,
+                        rataRata: avg,
+                        catatan: 'Presentasi dan pemahaman keamanan akses data sudah baik.'
+                    });
+                });
+            });
+            saveLocalDb();
+            renderApp();
+            showToast('Data simulasi penilaian untuk seluruh siswa (X, XI, XII) berhasil ditambahkan!', 'success');
+        }
+
+        async function handleSaveAndTestGas() {
+            const url = document.getElementById('gasUrlInput').value.trim();
+            saveGasConfig(url);
+            if (!url) {
+                showToast('URL dikosongkan. Aplikasi kembali ke Mode Lokal.', 'info');
+                return;
+            }
+            await syncFromCloud(true);
+        }
+
+        async function pushAllLocalToCloud() {
+            if (!appState.gasUrl) {
+                showToast('Masukkan URL Google Apps Script terlebih dahulu.', 'error');
+                return;
+            }
+            const res = await postToGas({
+                action: 'syncMaster',
+                kelompok: appState.db.kelompok,
+                siswa: appState.db.siswa
+            }, 'Mengunggah data Kelompok & Siswa ke Google Sheets...');
+            if (res.ok) {
+                showToast('Data Kelompok & Siswa berhasil dikirim ke Google Sheets!', 'success');
+            } else {
+                showToast('Gagal mengunggah ke Google Sheets: ' + res.error, 'error');
+            }
+        }
+
+        function copyGasScript() {
+            copyTextToClipboard(getGoogleAppsScriptCode(), 'Kode Google Apps Script (Code.gs) berhasil disalin!');
+        }
+
+        /* ===================================================================
+           11. TEMPLATE KODE BACKEND GOOGLE APPS SCRIPT (CODE.GS)
+           =================================================================== */
+
+        function getGoogleAppsScriptCode() {
+            return `/**
+ * BACKEND DATABASE GOOGLE APPS SCRIPT (Code.gs)
+ * Aplikasi Penilaian Gelar Karya Kokurikuler - SMAIT Al Ishlah Gorontalo
+ *
+ * Cara Deploy:
+ * 1. Buat Google Spreadsheet baru.
+ * 2. Klik menu Ekstensi (Extensions) -> Apps Script.
+ * 3. Hapus kode lama, tempel seluruh kode ini, lalu simpan (Ctrl+S).
+ * 4. Klik Deploy -> New deployment -> Web app.
+ *    - Execute as: Me (Email Anda)
+ *    - Who has access: Anyone (Siapa saja)
+ * 5. Salin Web App URL dan tempel di Panel Admin / DEFAULT_GAS_WEB_APP_URL.
+ */
+
+const SHEET_KELOMPOK = 'Kelompok';
+const SHEET_SISWA = 'Siswa';
+const SHEET_PENILAIAN = 'Penilaian';
+
+function setupSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  let shK = ss.getSheetByName(SHEET_KELOMPOK);
+  if (!shK) {
+    shK = ss.insertSheet(SHEET_KELOMPOK);
+    shK.appendRow(['id', 'kelas', 'namaKelompok', 'judulProduk', 'linkDemo']);
+  }
+
+  let shS = ss.getSheetByName(SHEET_SISWA);
+  if (!shS) {
+    shS = ss.insertSheet(SHEET_SISWA);
+    shS.appendRow(['id', 'nama', 'kelas', 'kelompokId', 'peran']);
+  }
+
+  let shP = ss.getSheetByName(SHEET_PENILAIAN);
+  if (!shP) {
+    shP = ss.insertSheet(SHEET_PENILAIAN);
+    shP.appendRow(['id', 'timestamp', 'penilaiNama', 'penilaiPeran', 'siswaId', 'siswaNama', 'siswaKelas', 'kelompokId', 'd1', 'd2', 'd3', 'd4', 'd5', 'rataRata', 'catatan']);
+  }
+  return { shK, shS, shP };
+}
+
+function sheetToObjects(sheet) {
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return [];
+  const headers = data[0];
+  return data.slice(1).filter(r => r[0] !== '').map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  });
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const { shK, shS, shP } = setupSheets();
+    return jsonResponse({
+      status: 'ok',
+      kelompok: sheetToObjects(shK),
+      siswa: sheetToObjects(shS),
+      penilaian: sheetToObjects(shP)
+    });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const { shK, shS, shP } = setupSheets();
+    const payload = JSON.parse(e.postData.contents);
+    const action = payload.action;
+
+    if (action === 'syncMaster') {
+      // Timpa ulang sheet Kelompok & Siswa sesuai data terbaru dari Admin
+      shK.clearContents();
+      shK.appendRow(['id', 'kelas', 'namaKelompok', 'judulProduk', 'linkDemo']);
+      (payload.kelompok || []).forEach(k => {
+        shK.appendRow([k.id, k.kelas, k.namaKelompok, k.judulProduk || '', k.linkDemo || '']);
+      });
+
+      shS.clearContents();
+      shS.appendRow(['id', 'nama', 'kelas', 'kelompokId', 'peran']);
+      (payload.siswa || []).forEach(s => {
+        shS.appendRow([s.id, s.nama, s.kelas, s.kelompokId || '', s.peran || 'Anggota']);
+      });
+
+      return jsonResponse({ status: 'ok', message: 'Master data tersinkronisasi' });
+    }
+
+    if (action === 'savePenilaianBatch') {
+      const entries = payload.entries || [];
+      const penilaiNama = String(payload.penilaiNama || '').toLowerCase();
+      const penilaiPeran = String(payload.penilaiPeran || '');
+      const targetSiswaIds = entries.map(x => String(x.siswaId));
+
+      // Hapus penilaian lama dari penilai yang sama untuk siswa yang sama (Update)
+      const allData = shP.getDataRange().getValues();
+      const keptRows = [allData[0]];
+      for (let i = 1; i < allData.length; i++) {
+        const row = allData[i];
+        const sameEvaluator = String(row[2]).toLowerCase() === penilaiNama && String(row[3]) === penilaiPeran;
+        const sameStudent = targetSiswaIds.indexOf(String(row[4])) !== -1;
+        if (!(sameEvaluator && sameStudent)) {
+          keptRows.push(row);
+        }
+      }
+
+      entries.forEach(item => {
+        keptRows.push([
+          item.id, item.timestamp, item.penilaiNama, item.penilaiPeran,
+          item.siswaId, item.siswaNama, item.siswaKelas, item.kelompokId,
+          Number(item.d1), Number(item.d2), Number(item.d3), Number(item.d4), Number(item.d5),
+          Number(item.rataRata), item.catatan || ''
+        ]);
+      });
+
+      shP.clearContents();
+      shP.getRange(1, 1, keptRows.length, keptRows[0].length).setValues(keptRows);
+      return jsonResponse({ status: 'ok', saved: entries.length });
+    }
+
+    if (action === 'deletePenilaian') {
+      const allData = shP.getDataRange().getValues();
+      const keptRows = allData.filter((r, idx) => idx === 0 || String(r[0]) !== String(payload.id));
+      shP.clearContents();
+      shP.getRange(1, 1, keptRows.length, keptRows[0].length).setValues(keptRows);
+      return jsonResponse({ status: 'ok' });
+    }
+
+    if (action === 'clearPenilaian') {
+      const header = shP.getRange(1, 1, 1, 15).getValues();
+      shP.clearContents();
+      shP.getRange(1, 1, 1, 15).setValues(header);
+      return jsonResponse({ status: 'ok' });
+    }
+
+    return jsonResponse({ status: 'error', message: 'Aksi tidak dikenali' });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+        }
+
+        /* ===================================================================
+           12. UTILITAS UI (MODAL, TOAST, CLIPBOARD, ESCAPE HTML)
+           =================================================================== */
+
+        function toggleMobileMenu() {
+            const el = document.getElementById('mobileMenu');
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function openModal(title, bodyHtml, footerHtml) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = bodyHtml;
+            document.getElementById('modalFooter').innerHTML = footerHtml || '';
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        function setLoading(show, text = 'Memproses...') {
+            const overlay = document.getElementById('loadingOverlay');
+            document.getElementById('loadingText').textContent = text;
+            if (show) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            } else {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const styles = {
+                success: 'bg-emerald-800 text-white border-emerald-700',
+                error: 'bg-rose-700 text-white border-rose-600',
+                info: 'bg-slate-900 text-white border-slate-800'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium fade-in flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        /**
+         * Menggunakan document.execCommand('copy') agar kompatibel penuh di semua iframe & GitHub Pages
+         */
+        function copyTextToClipboard(text, successMsg = 'Berhasil disalin!') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                ta.style.top = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) {
+                    showToast(successMsg, 'success');
+                } else {
+                    showToast('Gagal menyalin otomatis. Silakan salin manual.', 'error');
+                }
+            } catch (err) {
+                console.error('Copy error:', err);
+                showToast('Gagal menyalin ke clipboard.', 'error');
+            }
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeJs(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        function formatDateShort(iso) {
+            if (!iso) return '-';
+            try {
+                const d = new Date(iso);
+                return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            } catch {
+                return iso;
+            }
+        }
+
+        // Tutup modal saat klik area backdrop
+        document.getElementById('modalOverlay')?.addEventListener('click', (e) => {
+            if (e.target.id === 'modalOverlay') closeModal();
+        });
+
+        // Jalankan aplikasi saat halaman siap
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
